@@ -65,7 +65,8 @@
 /* 20240307: update swpdf support*/
 /* 20240318: optimize tcon reserved memory */
 /* 20240319: add tcon pre_proc_clk_en control*/
-#define LCD_DRV_VERSION    "20240319"
+/* 20240412: lcd_extern support more option for tcon pmic usage */
+#define LCD_DRV_VERSION    "20240412"
 
 extern unsigned long clk_util_clk_msr(unsigned long clk_mux);
 

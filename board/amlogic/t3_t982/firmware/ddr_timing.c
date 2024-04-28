@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 /*
  * board/amlogic/t3_ar311/firmware/timing.c
  *
@@ -14,17 +14,14 @@
 
 #define T3_2GB_SAM_DDR4_X4_EID       0x66C6A
 
-#define DDR_ID_ACS_ADC   ((3 << 6) | (8)) //bit 6 adc_channel bit 0-5 adc value,chan 3 value 8 is layer 2
+//bit 6 adc_channel bit 0-5 adc value,chan 3 value 8 is layer 2
+#define DDR_ID_ACS_ADC   ((3 << 6) | (8))
 
 #define DDR_RESV_CHECK_ID_ENABLE  0Xfe
 #define SAR_ADC_DDR_ID_BASE   0
 #define SAR_ADC_DDR_ID_STEP   80
 #define BOARD_1G_1G_ADC_ID   (SAR_ADC_DDR_ID_BASE + SAR_ADC_DDR_ID_STEP)
 #define BOARD_2G_1G_ADC_ID   (SAR_ADC_DDR_ID_BASE + SAR_ADC_DDR_ID_STEP + SAR_ADC_DDR_ID_STEP)
-#define DDR_TIMMING_OFFSET(X) (unsigned int)(unsigned long)(&(((ddr_set_ps0_only_t *)(0))->X))
-#define DDR_TIMMING_OFFSET_SIZE(X) sizeof(((ddr_set_ps0_only_t *)(0))->X)
-#define DDR_TIMMING_TUNE_TIMMING0(DDR_ID, PARA, VALUE) { DDR_ID, DDR_TIMMING_OFFSET(PARA), VALUE, DDR_TIMMING_OFFSET_SIZE(PARA), 0, DDR_RESV_CHECK_ID_ENABLE }
-#define DDR_TIMMING_TUNE_TIMMING1(DDR_ID, PARA, VALUE) { DDR_ID, sizeof(((ddr_set_ps0_only_t) + DDR_TIMMING_OFFSET(PARA), VALUE, DDR_TIMMING_OFFSET_SIZE(PARA), 0, DDR_RESV_CHECK_ID_ENABLE }
 
 //bit24-31 define ID and size
 #define DDR_ID_FROM_EFUSE  (0Xffu << 24)
@@ -55,11 +52,8 @@
 #define DDR_ADC_VALUE15  (0Xfu << 0)
 
 typedef  struct   ddr_para_data {
-	//start from	DDR_ID_START_MASK,ddr_id;//bit0-23 ddr_id value,bit 24-31 ddr_id source  ,0xfe source from adc ,0xfd source from gpio_default_config
-	//reg_offset    //bit 0-15 parameter offset value,bit16-23 overrid size,bit24-31 mux ddr_id source
-	//unsigned int	reg_offset;
-	//unsigned int	value;
-	uint32_t	value : 16;  //bit0-15 only support data size =1byte or 2bytes,no support int value
+	//bit0-15 only support data size =1byte or 2bytes,no support int value
+	uint32_t	value : 16;
 	uint32_t	reg_offset : 12;//bit16-27
 	uint32_t	data_size : 4;//bit28-31 if data size =15,then  will mean DDR_ID start
 
@@ -70,17 +64,32 @@ typedef  struct   ddr_para_data_start {
 	//uint32_t	id_adc_ch : 2;//bit6-7
 	uint32_t	id_src_from : 8;//bit24-31 ddr id from adc or gpio
 }  ddr_para_data_start_t;
-//#define DDR_TIMMING_OFFSET(X) (unsigned int)(unsigned long)(&(((ddr_set_ps0_only_t *)(0))->X))
-//#define DDR_TIMMING_OFFSET_SIZE(X) sizeof(((ddr_set_ps0_only_t *)(0))->X)
-//#define DDR_TIMMING_TUNE_TIMMING0(DDR_ID, PARA, VALUE) { DDR_ID, DDR_TIMMING_OFFSET(PARA), VALUE, DDR_TIMMING_OFFSET_SIZE(PARA), 0, DDR_RESV_CHECK_ID_ENABLE }
-//#define DDR_TIMMING_TUNE_TIMMING1(DDR_ID, PARA, VALUE) { DDR_ID, sizeof(((ddr_set_ps0_only_t) + DDR_TIMMING_OFFSET(PARA), VALUE, DDR_TIMMING_OFFSET_SIZE(PARA), 0, DDR_RESV_CHECK_ID_ENABLE }
-#define DDR_TIMMING_TUNE_TIMMING0_F(PARA, VALUE) (((DDR_TIMMING_OFFSET(PARA)) << 16) | ((DDR_TIMMING_OFFSET_SIZE(PARA)) << 28) | (VALUE))
-#define DDR_TIMMING_TUNE_TIMMING1_F(PARA, VALUE) (((sizeof(ddr_set_ps0_only_t) + DDR_TIMMING_OFFSET(PARA)) << 16) | ((DDR_TIMMING_OFFSET_SIZE(PARA)) << 28) | (VALUE))
 
-#define DDR_TIMMING_TUNE_START(id_src_from, id_adc_ch, id_value)  (id_src_from | id_adc_ch | id_value)
 #define DDR_TIMMING_TUNE_STRUCT_SIZE(a)  sizeof(a)
+#define DDR_TIMMING_OFFSET(X) (unsigned int)(unsigned long)(&(((ddr_set_ps0_only_t *)(0))->X))
+#define DDR_TIMMING_OFFSET_SIZE(X) sizeof(((ddr_set_ps0_only_t *)(0))->X)
+#define DDR_TIMMING_TUNE_TIMMING0_F(PARA, VALUE) (((DDR_TIMMING_OFFSET(PARA)) << 16) |\
+((DDR_TIMMING_OFFSET_SIZE(PARA)) << 28) | (VALUE))
+#define DDR_TIMMING_TUNE_TIMMING1_F(PARA, VALUE) \
+(((sizeof(ddr_set_ps0_only_t) + DDR_TIMMING_OFFSET(PARA)) << 16) | \
+((DDR_TIMMING_OFFSET_SIZE(PARA)) << 28) | (VALUE))
 
-#if 1
+//2 << 28,bit28 ,1/2/4 byte size,only support 1/2 byte;
+#define DDR_TIMMING_TUNE_TIMMING0_F_32BIT_L16(PARA, VALUE) \
+(((DDR_TIMMING_OFFSET(PARA)) << 16) | (2 << 28) | ((VALUE) & 0xffff))
+#define DDR_TIMMING_TUNE_TIMMING0_F_32BIT_H16(PARA, VALUE) \
+(((DDR_TIMMING_OFFSET(PARA) + 2) << 16) | (2 << 28) | (((VALUE) >> 16) & 0xffff))
+
+#define DDR_TIMMING_TUNE_TIMMING1_F_32BIT_L16(PARA, VALUE) \
+(((sizeof(ddr_set_ps0_only_t) + DDR_TIMMING_OFFSET(PARA)) << 16) | \
+(2 << 28) | ((VALUE) & 0xffff))
+#define DDR_TIMMING_TUNE_TIMMING1_F_32BIT_H16(PARA, VALUE) \
+(((sizeof(ddr_set_ps0_only_t) + (DDR_TIMMING_OFFSET(PARA) + 2)) << 16) | \
+(2 << 28) | (((VALUE) >> 16) & 0xffff))
+
+#define DDR_TIMMING_TUNE_START(id_src_from, id_adc_ch, id_value) ((id_src_from) |\
+(id_adc_ch) | (id_value))
+
 uint32_t __bl2_ddr_reg_data[] __attribute__ ((section(".ddr_2acs_data"))) = {
 	//DDR_ID
 	DDR_TIMMING_TUNE_START(DDR_ID_FROM_ADC, DDR_ADC_CH3, DDR_ADC_VALUE1),
@@ -170,208 +179,224 @@ uint32_t __bl2_ddr_reg_data[] __attribute__ ((section(".ddr_2acs_data"))) = {
 	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.ac_trace_delay[2], 0x94),
 
 	//dq offset
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[0], (0 << 7) | 10),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[1], (0 << 7) | 0),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[2], (0 << 7) | 4),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[3], (0 << 7) | 4),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[8], (1 << 7) | 16),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9], (1 << 7) | 16),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[10], (1 << 7) | 16),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[11], (1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[0],
+	(0 << 7) | 10),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[1],
+	(0 << 7) | 0),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[2],
+	(0 << 7) | 4),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[3],
+	(0 << 7) | 4),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[8],
+	(1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9],
+	(1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[10],
+	(1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[11],
+	(1 << 7) | 16),
 
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[0], (0 << 7) | 10),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[1], (0 << 7) | 0),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[2], (0 << 7) | 4),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[3], (0 << 7) | 4),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[8], (1 << 7) | 16),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9], (1 << 7) | 16),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[10], (1 << 7) | 16),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[11], (1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[0],
+	(0 << 7) | 10),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[1],
+	(0 << 7) | 0),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[2],
+	(0 << 7) | 4),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[3],
+	(0 << 7) | 4),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[8],
+	(1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9],
+	(1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[10],
+	(1 << 7) | 16),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[11],
+	(1 << 7) | 16),
 
 	//delay line
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[0] ,0x000000eb),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[1] ,0x000000d7),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[2] ,0x000000ef),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[3] ,0x000000e5),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[0], 0x000000eb),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[1], 0x000000d7),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[2], 0x000000ef),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dqs_delay[3], 0x000000e5),
 
 #if T3_DDR_CODE_NOT_USE
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[0] ,0x00000136),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[1] ,0x0000011d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[2] ,0x00000132),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[3] ,0x0000011d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[4] ,0x00000132),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[5] ,0x00000116),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[6] ,0x0000011d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[7] ,0x00000123),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[8] ,0x00000126),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[9] ,0x00000114),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[10] ,0x00000111),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[11] ,0x0000011a),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[12] ,0x0000010e),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[13] ,0x00000110),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[14] ,0x0000010c),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[15] ,0x00000111),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[16] ,0x0000010d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[17] ,0x00000114),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[18] ,0x0000012b),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[19] ,0x0000011c),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[20] ,0x0000012f),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[21] ,0x00000122),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[22] ,0x00000128),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[23] ,0x00000118),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[24] ,0x0000012f),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[25] ,0x00000124),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[26] ,0x00000121),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[27] ,0x00000129),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[28] ,0x0000011e),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[29] ,0x0000012f),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[30] ,0x00000118),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[31] ,0x00000133),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[32] ,0x0000011c),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[33] ,0x0000012c),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[34] ,0x00000119),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[35] ,0x00000125),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[0], 0x00000136),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[1], 0x0000011d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[2], 0x00000132),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[3], 0x0000011d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[4], 0x00000132),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[5], 0x00000116),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[6], 0x0000011d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[7], 0x00000123),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[8], 0x00000126),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[9], 0x00000114),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[10], 0x00000111),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[11], 0x0000011a),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[12], 0x0000010e),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[13], 0x00000110),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[14], 0x0000010c),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[15], 0x00000111),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[16], 0x0000010d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[17], 0x00000114),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[18], 0x0000012b),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[19], 0x0000011c),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[20], 0x0000012f),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[21], 0x00000122),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[22], 0x00000128),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[23], 0x00000118),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[24], 0x0000012f),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[25], 0x00000124),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[26], 0x00000121),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[27], 0x00000129),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[28], 0x0000011e),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[29], 0x0000012f),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[30], 0x00000118),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[31], 0x00000133),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[32], 0x0000011c),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[33], 0x0000012c),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[34], 0x00000119),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[35], 0x00000125),
 #endif
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[0] ,0x000001e6),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[1] ,0x000001f7),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[2] ,0x000001e4),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[3] ,0x000001fc),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[0], 0x000001e6),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[1], 0x000001f7),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[2], 0x000001e4),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[3], 0x000001fc),
 
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[0] ,0x0000007a),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[1] ,0x0000007d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[2] ,0x00000082),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[3] ,0x0000007a),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[0], 0x0000007a),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[1], 0x0000007d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[2], 0x00000082),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dqs_delay[3], 0x0000007a),
 #if T3_DDR_CODE_NOT_USE
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[0] ,0x00000052),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[1] ,0x0000003d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[2] ,0x0000004a),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[3] ,0x00000034),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[4] ,0x0000004f),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[5] ,0x00000035),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[6] ,0x00000045),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[7] ,0x0000003d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[8] ,0x00000042),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[9] ,0x0000004a),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[10] ,0x00000039),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[11] ,0x00000045),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[12] ,0x00000035),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[13] ,0x00000043),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[14] ,0x00000034),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[15] ,0x00000044),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[16] ,0x00000038),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[17] ,0x0000003e),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[18] ,0x00000042),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[19] ,0x00000031),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[20] ,0x00000041),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[21] ,0x00000037),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[22] ,0x0000003c),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[23] ,0x00000032),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[24] ,0x00000056),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[25] ,0x00000045),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[26] ,0x0000003e),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[27] ,0x0000004d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[28] ,0x0000003c),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[29] ,0x0000004d),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[30] ,0x00000036),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[31] ,0x0000005e),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[32] ,0x00000040),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[33] ,0x0000005f),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[34] ,0x0000003b),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[35] ,0x00000048),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[0], 0x00000052),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[1], 0x0000003d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[2], 0x0000004a),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[3], 0x00000034),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[4], 0x0000004f),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[5], 0x00000035),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[6], 0x00000045),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[7], 0x0000003d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[8], 0x00000042),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[9], 0x0000004a),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[10], 0x00000039),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[11], 0x00000045),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[12], 0x00000035),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[13], 0x00000043),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[14], 0x00000034),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[15], 0x00000044),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[16], 0x00000038),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[17], 0x0000003e),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[18], 0x00000042),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[19], 0x00000031),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[20], 0x00000041),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[21], 0x00000037),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[22], 0x0000003c),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[23], 0x00000032),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[24], 0x00000056),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[25], 0x00000045),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[26], 0x0000003e),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[27], 0x0000004d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[28], 0x0000003c),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[29], 0x0000004d),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[30], 0x00000036),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[31], 0x0000005e),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[32], 0x00000040),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[33], 0x0000005f),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[34], 0x0000003b),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[35], 0x00000048),
 #endif
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[0] ,0x000000cd),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[1] ,0x000000d2),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[2] ,0x000000c8),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[3] ,0x000000c3),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[0], 0x000000cd),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[1], 0x000000d2),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[2], 0x000000c8),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dqs_delay[3], 0x000000c3),
 #if T3_DDR_CODE_NOT_USE
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[0] ,0x00000119),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[1] ,0x00000106),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[2] ,0x00000114),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[3] ,0x00000100),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[4] ,0x00000115),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[5] ,0x00000107),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[6] ,0x0000010e),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[7] ,0x00000109),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[8] ,0x0000010c),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[9] ,0x00000119),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[10] ,0x0000010a),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[11] ,0x00000119),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[12] ,0x000000fe),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[13] ,0x00000111),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[14] ,0x000000f8),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[15] ,0x000000ff),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[16] ,0x0000010f),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[17] ,0x00000108),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[18] ,0x00000103),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[19] ,0x000000f1),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[20] ,0x00000111),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[21] ,0x000000f5),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[22] ,0x000000f7),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[23] ,0x000000e7),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[24] ,0x000000f6),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[25] ,0x000000ea),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[26] ,0x000000fc),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[27] ,0x0000010e),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[28] ,0x000000f0),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[29] ,0x00000114),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[30] ,0x00000101),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[31] ,0x00000109),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[32] ,0x000000f4),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[33] ,0x00000101),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[34] ,0x000000fb),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[35] ,0x00000100),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[0], 0x00000119),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[1], 0x00000106),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[2], 0x00000114),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[3], 0x00000100),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[4], 0x00000115),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[5], 0x00000107),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[6], 0x0000010e),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[7], 0x00000109),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[8], 0x0000010c),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[9], 0x00000119),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[10], 0x0000010a),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[11], 0x00000119),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[12], 0x000000fe),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[13], 0x00000111),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[14], 0x000000f8),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[15], 0x000000ff),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[16], 0x0000010f),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[17], 0x00000108),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[18], 0x00000103),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[19], 0x000000f1),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[20], 0x00000111),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[21], 0x000000f5),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[22], 0x000000f7),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[23], 0x000000e7),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[24], 0x000000f6),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[25], 0x000000ea),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[26], 0x000000fc),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[27], 0x0000010e),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[28], 0x000000f0),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[29], 0x00000114),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[30], 0x00000101),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[31], 0x00000109),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[32], 0x000000f4),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[33], 0x00000101),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[34], 0x000000fb),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.write_dq_bit_delay[35], 0x00000100),
 #endif
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[0] ,0x000001e4),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[1] ,0x000001e6),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[2] ,0x000001e0),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[3] ,0x000001e7),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[0], 0x000001e4),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[1], 0x000001e6),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[2], 0x000001e0),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_gate_delay[3], 0x000001e7),
 
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[0] ,0x00000084),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[1] ,0x0000008a),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[2] ,0x0000008c),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[3] ,0x00000083),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[0], 0x00000084),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[1], 0x0000008a),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[2], 0x0000008c),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dqs_delay[3], 0x00000083),
 #if T3_DDR_CODE_NOT_USE
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[0] ,0x0000005a),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[1] ,0x00000034),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[2] ,0x00000049),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[3] ,0x00000038),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[4] ,0x0000004b),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[5] ,0x00000035),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[6] ,0x0000004f),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[7] ,0x00000040),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[8] ,0x00000043),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[9] ,0x00000061),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[10] ,0x0000004a),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[11] ,0x00000052),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[12] ,0x00000037),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[13] ,0x0000004d),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[14] ,0x00000035),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[15] ,0x00000043),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[16] ,0x0000004e),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[17] ,0x00000048),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[18] ,0x00000051),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[19] ,0x00000040),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[20] ,0x00000064),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[21] ,0x0000003c),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[22] ,0x0000004b),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[23] ,0x00000037),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[24] ,0x00000050),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[25] ,0x00000036),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[26] ,0x00000047),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[27] ,0x00000059),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[28] ,0x00000037),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[29] ,0x00000058),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[30] ,0x00000047),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[31] ,0x00000053),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[32] ,0x0000003c),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[33] ,0x00000052),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[34] ,0x00000043),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[35] ,0x0000004a),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[0], 0x0000005a),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[1], 0x00000034),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[2], 0x00000049),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[3], 0x00000038),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[4], 0x0000004b),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[5], 0x00000035),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[6], 0x0000004f),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[7], 0x00000040),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[8], 0x00000043),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[9], 0x00000061),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[10], 0x0000004a),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[11], 0x00000052),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[12], 0x00000037),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[13], 0x0000004d),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[14], 0x00000035),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[15], 0x00000043),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[16], 0x0000004e),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[17], 0x00000048),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[18], 0x00000051),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[19], 0x00000040),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[20], 0x00000064),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[21], 0x0000003c),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[22], 0x0000004b),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[23], 0x00000037),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[24], 0x00000050),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[25], 0x00000036),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[26], 0x00000047),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[27], 0x00000059),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[28], 0x00000037),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[29], 0x00000058),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[30], 0x00000047),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[31], 0x00000053),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[32], 0x0000003c),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[33], 0x00000052),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[34], 0x00000043),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.read_dq_bit_delay[35], 0x0000004a),
 #endif
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.soc_bit_vref[0] ,0),
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.dram_bit_vref[0] ,0),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.soc_bit_vref[0] ,0),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.dram_bit_vref[0] ,0),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.soc_bit_vref[0], 0),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.dram_bit_vref[0], 0),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.soc_bit_vref[0], 0),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.dram_bit_vref[0], 0),
 
 	DDR_TIMMING_TUNE_START(DDR_ID_FROM_ADC, DDR_ADC_CH3, DDR_ADC_VALUE8),
 	//data start,4GB,DDR0-2GB,DDR1-2GB
@@ -416,8 +441,10 @@ uint32_t __bl2_ddr_reg_data[] __attribute__ ((section(".ddr_2acs_data"))) = {
 	DDR_TIMMING_TUNE_TIMMING0_F(cfg_board_SI_setting_ps.dfe_offset, 0x93u),
 	DDR_TIMMING_TUNE_TIMMING1_F(cfg_board_SI_setting_ps.dfe_offset, 0x93u),
 	//cfg_ddr_training_delay_ps.reserve_training_parameter[13] = (1 << 7) | 6;
-	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9], ((1 << 7) | 0x16) + 6),
-	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9], ((1 << 7) | 0x16) + 6),
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9],
+	((1 << 7) | 0x16) + 6),
+	DDR_TIMMING_TUNE_TIMMING1_F(cfg_ddr_training_delay_ps.reserve_training_parameter[9],
+	((1 << 7) | 0x16) + 6),
 	DDR_TIMMING_TUNE_TIMMING0_F(cfg_board_SI_setting_ps.DRAMFreq, 1176),
 	DDR_TIMMING_TUNE_TIMMING1_F(cfg_board_SI_setting_ps.DRAMFreq, 1176),
     //...
@@ -425,22 +452,17 @@ uint32_t __bl2_ddr_reg_data[] __attribute__ ((section(".ddr_2acs_data"))) = {
 	//data end
 };
 
-////_ddr_para_2nd_setting
-//*/
+//_ddr_para_2nd_setting
 uint32_t __ddr_parameter_reg_index[] __attribute__
 	((section(".ddr_2acs_index"))) = {
 	DDR_ID_START_MASK,
 	DDR_TIMMING_TUNE_STRUCT_SIZE(__bl2_ddr_reg_data),
-	//0,
 };
 
 uint32_t __bl2_reg[] __attribute__ ((section(".generic_param"))) = {
 	DDR_ID_START_MASK,
 	DDR_TIMMING_TUNE_STRUCT_SIZE(__bl2_ddr_reg_data),
-	//0,
 };
-
-#endif
 
 //#define ENABLE_SKT_BOARD 1		//SKT AR319 6layer 4pcs ddr4
 #define ENABLE_REF_BOARD 1      //AR331 2layer 4pcs ddr4
@@ -455,8 +477,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.timming_max_valid_configs = 0,
 		.cfg_board_common_setting.timming_struct_version = 0,
 		.cfg_board_common_setting.timming_struct_org_size = sizeof(ddr_set_ps0_only_t),
-		.cfg_board_common_setting.timming_struct_real_size = 0,                                                                           //0
-		.cfg_board_common_setting.fast_boot = { 0					       },
+		.cfg_board_common_setting.timming_struct_real_size = 0,
+		.cfg_board_common_setting.fast_boot = { 0 },
 		.cfg_board_common_setting.ddr_func = DDR_FUNC_CONFIG_DFE_FUNCTION,
 		.cfg_board_common_setting.board_id = CONFIG_BOARD_ID_MASK,
 		.cfg_board_common_setting.DramType = CONFIG_DDR_TYPE_DDR4,
@@ -464,8 +486,6 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.DisabledDbyte = CONFIG_DISABLE_D32_D63,
 		.cfg_board_common_setting.dram_cs0_base_add = 0,
 		.cfg_board_common_setting.dram_cs1_base_add = 0,
-		//.cfg_board_common_setting.dram_cs0_size_MB				= CONFIG_DDR0_SIZE_1024MB,
-		//.cfg_board_common_setting.dram_cs1_size_MB				= CONFIG_DDR1_SIZE_0MB,
 		.cfg_board_common_setting.dram_ch0_size_MB =
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_01_SIZE_256_ID_OFFSET) +
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_23_SIZE_256_ID_OFFSET) +
@@ -496,9 +516,9 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		 //center_ssc_1000ppm,//SSC_DISABLE,(1 << 20) | (0 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.pll_ssc_mode = (1 << 20) | (1 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.org_tdqs2dq = 0,
-		.cfg_board_common_setting.reserve1_test_function = { 0						    },
+		.cfg_board_common_setting.reserve1_test_function = { 0 },
 		.cfg_board_common_setting.ddr_dmc_remap = DDR_DMC_REMAP_DDR4_32BIT,
-#if 0
+#if T3_DDR_CODE_NOT_USE
 		.cfg_board_common_setting.ac_pinmux = {
 			0,  0,	0,  1,	2,  3,	8, 27,
 			10, 2,	9,  21, 5,  14, 1, 0,
@@ -507,7 +527,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 			26, 11,
 		},
 #endif
-#if 0
+#if T3_DDR_CODE_NOT_USE
 		//T3 sip ac pinmux
 		.cfg_board_common_setting.ac_pinmux = {
 			//sip
@@ -518,7 +538,6 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 			24, 26, 11, 0
 		},
 #endif
-#if 1
 		.cfg_board_common_setting.ac_pinmux = {
 			//test chip
 			0, 0,  0,  1, 2,  3,
@@ -527,7 +546,6 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 			0, 0, 0, 0, 2, 7, 23, 0, 0,
 			24, 26, 21, 0
 		},
-#endif
 
 		.cfg_board_common_setting.ddr_dqs_swap = 0,
 		.cfg_board_common_setting.ddr_dq_remap = {
@@ -536,9 +554,9 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 			16, 17, 18, 19, 20, 21, 22, 23,
 			24, 25, 26, 27, 28, 29, 30, 31,
 			32, 33, 34, 35
-		},                                                   //d0-d31 dm0 dm1 dm2 dm3
+		},//d0-d31 dm0 dm1 dm2 dm3
 
-		.cfg_board_common_setting.ddr_vddee_setting = { 0					       },
+		.cfg_board_common_setting.ddr_vddee_setting = { 0 },
 		.cfg_board_SI_setting_ps.DRAMFreq = 1176,
 		.cfg_board_SI_setting_ps.PllBypassEn = 0,
 		.cfg_board_SI_setting_ps.training_SequenceCtrl = 0,
@@ -550,20 +568,22 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_p = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_n = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_odt_ohm_p = DDR_SOC_DATA_DRV_ODT_60_OHM,
-		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,                                                        //for pxp dram weak driver model
+		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,
 		.cfg_board_SI_setting_ps.dram_data_drv_ohm = DDR_DRAM_DDR4_DRV_48_OHM,
 		.cfg_board_SI_setting_ps.dram_data_odt_ohm = DDR_DRAM_DDR4_ODT_60_OHM,
 		//.cfg_board_SI_setting_ps.dram_data_wr_odt_ohm = DDR_DRAM_DDR4_WR_ODT_240_OHM,
 
-#if 0
-		.cfg_board_SI_setting_ps.ddr_odt_config = DDR_DRAM_ODT_W_CS0_ODT0_CS1_ODT1,                                               //DDR_DRAM_ODT_W_CS0_ODT0,//DDR_DRAM_ODT_W_CS0_ODT0_CS1_ODT1,//DDR_DRAM_ODT_W_CS0_ODT0,
+#if T3_DDR_CODE_NOT_USE
+		//DDR_DRAM_ODT_W_CS0_ODT0,//DDR_DRAM_ODT_W_CS0_ODT0_CS1_ODT1,
+		//DDR_DRAM_ODT_W_CS0_ODT0,
+		.cfg_board_SI_setting_ps.ddr_odt_config = DDR_DRAM_ODT_W_CS0_ODT0_CS1_ODT1,
 		.cfg_board_SI_setting_ps.clk_drv_ohm = DDR_SOC_AC_DRV_40_OHM,
 		.cfg_board_SI_setting_ps.cs_drv_ohm = DDR_SOC_AC_DRV_40_OHM,
 		.cfg_board_SI_setting_ps.ac_drv_ohm = DDR_SOC_AC_DRV_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_p = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_n = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_odt_ohm_p = DDR_SOC_DATA_DRV_ODT_40_OHM,
-		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,                                                        //for pxp dram weak driver model
+		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,
 		.cfg_board_SI_setting_ps.dram_data_drv_ohm = DDR_DRAM_DDR4_DRV_34_OHM,
 		.cfg_board_SI_setting_ps.dram_data_odt_ohm = DDR_DRAM_DDR4_ODT_80_OHM,
 		.cfg_board_SI_setting_ps.dram_data_wr_odt_ohm = DDR_DRAM_DDR4_WR_ODT_0_OHM,
@@ -577,8 +597,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.vref_ac_permil = 0,
 		.cfg_board_SI_setting_ps.vref_soc_data_permil = 0,
 		.cfg_board_SI_setting_ps.vref_dram_data_permil = 0,
-		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,                                                    //0,
-		.cfg_board_SI_setting_ps.training_phase_parameter = { 0						},
+		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,
+		.cfg_board_SI_setting_ps.training_phase_parameter = { 0 },
 		.cfg_board_SI_setting_ps.ac_trace_delay_org = {
 			128, 128, 128, 128, 128, 128, 128, 128,
 			384, 384, 384, 384, 384, 384, 384, 384,
@@ -1229,8 +1249,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.timming_max_valid_configs = 0,
 		.cfg_board_common_setting.timming_struct_version = 0,
 		.cfg_board_common_setting.timming_struct_org_size = sizeof(ddr_set_ps0_only_t),
-		.cfg_board_common_setting.timming_struct_real_size = 0,                                                                           //0
-		.cfg_board_common_setting.fast_boot = { 0					       },
+		.cfg_board_common_setting.timming_struct_real_size = 0,
+		.cfg_board_common_setting.fast_boot = { 0 },
 		.cfg_board_common_setting.ddr_func = DDR_FUNC_CONFIG_DFE_FUNCTION,
 		.cfg_board_common_setting.board_id = CONFIG_BOARD_ID_MASK,
 		.cfg_board_common_setting.DramType = CONFIG_DDR_TYPE_DDR4,
@@ -1238,8 +1258,6 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.DisabledDbyte = CONFIG_DISABLE_D32_D63,
 		.cfg_board_common_setting.dram_cs0_base_add = 0,
 		.cfg_board_common_setting.dram_cs1_base_add = 0,
-		//.cfg_board_common_setting.dram_cs0_size_MB				= CONFIG_DDR0_SIZE_1024MB,
-		//.cfg_board_common_setting.dram_cs1_size_MB				= CONFIG_DDR1_SIZE_0MB,
 		.cfg_board_common_setting.dram_ch0_size_MB =
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_01_SIZE_256_ID_OFFSET) +
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_23_SIZE_256_ID_OFFSET) +
@@ -1270,7 +1288,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		 //center_ssc_1000ppm,//SSC_DISABLE,(1 << 20) | (0 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.pll_ssc_mode = (1 << 20) | (1 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.org_tdqs2dq = 0,
-		.cfg_board_common_setting.reserve1_test_function = { 0						    },
+		.cfg_board_common_setting.reserve1_test_function = { 0 },
 		.cfg_board_common_setting.ddr_dmc_remap = DDR_DMC_REMAP_DDR4_32BIT,
 #if T3_DDR_CODE_NOT_USE
 		.cfg_board_common_setting.ac_pinmux = {
@@ -1308,9 +1326,9 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 			16, 17, 18, 19, 20, 21, 22, 23,
 			24, 25, 26, 27, 28, 29, 30, 31,
 			32, 33, 34, 35
-		},                                                   //d0-d31 dm0 dm1 dm2 dm3
+		},//d0-d31 dm0 dm1 dm2 dm3
 
-		.cfg_board_common_setting.ddr_vddee_setting = { 0					       },
+		.cfg_board_common_setting.ddr_vddee_setting = { 0 },
 		.cfg_board_SI_setting_ps.DRAMFreq = 1176,
 		.cfg_board_SI_setting_ps.PllBypassEn = 0,
 		.cfg_board_SI_setting_ps.training_SequenceCtrl = 0,
@@ -1322,7 +1340,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_p = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_n = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_odt_ohm_p = DDR_SOC_DATA_DRV_ODT_60_OHM,
-		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,                                                        //for pxp dram weak driver model
+		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,
 		.cfg_board_SI_setting_ps.dram_data_drv_ohm = DDR_DRAM_DDR4_DRV_48_OHM,
 		.cfg_board_SI_setting_ps.dram_data_odt_ohm = DDR_DRAM_DDR4_ODT_60_OHM,
 		//.cfg_board_SI_setting_ps.dram_data_wr_odt_ohm = DDR_DRAM_DDR4_WR_ODT_240_OHM,
@@ -1336,8 +1354,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.vref_ac_permil = 0,
 		.cfg_board_SI_setting_ps.vref_soc_data_permil = 0,
 		.cfg_board_SI_setting_ps.vref_dram_data_permil = 0,
-		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,                                                    //0,
-		.cfg_board_SI_setting_ps.training_phase_parameter = { 0						},
+		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,
+		.cfg_board_SI_setting_ps.training_phase_parameter = { 0 },
 		.cfg_board_SI_setting_ps.ac_trace_delay_org = {
 			128, 128, 128, 128, 128, 128, 128, 128,
 			384, 384, 384, 384, 384, 384, 384, 384,
@@ -2031,8 +2049,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.timming_max_valid_configs = 0,
 		.cfg_board_common_setting.timming_struct_version = 0,
 		.cfg_board_common_setting.timming_struct_org_size = sizeof(ddr_set_ps0_only_t),
-		.cfg_board_common_setting.timming_struct_real_size = 0,                                                                           //0
-		.cfg_board_common_setting.fast_boot = { 0					       },
+		.cfg_board_common_setting.timming_struct_real_size = 0,
+		.cfg_board_common_setting.fast_boot = { 0 },
 		//.cfg_board_common_setting.ddr_func = DDR_FUNC_CONFIG_DFE_FUNCTION,
 		.cfg_board_common_setting.board_id = CONFIG_BOARD_ID_MASK,
 		.cfg_board_common_setting.DramType = CONFIG_DDR_TYPE_DDR4,
@@ -2040,8 +2058,6 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.DisabledDbyte = CONFIG_DISABLE_D32_D63,
 		.cfg_board_common_setting.dram_cs0_base_add = 0,
 		.cfg_board_common_setting.dram_cs1_base_add = 0,
-		//.cfg_board_common_setting.dram_cs0_size_MB				= CONFIG_DDR0_SIZE_1024MB,
-		//.cfg_board_common_setting.dram_cs1_size_MB				= CONFIG_DDR1_SIZE_0MB,
 		.cfg_board_common_setting.dram_ch0_size_MB =
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_01_SIZE_256_ID_OFFSET) +
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_23_SIZE_256_ID_OFFSET) +
@@ -2060,7 +2076,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		 //center_ssc_1000ppm,//SSC_DISABLE,(1 << 20) | (0 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.pll_ssc_mode = (1 << 20) | (1 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.org_tdqs2dq = 0,
-		.cfg_board_common_setting.reserve1_test_function = { 0						    },
+		.cfg_board_common_setting.reserve1_test_function = { 0 },
 		.cfg_board_common_setting.ddr_dmc_remap = DDR_DMC_REMAP_DDR4_32BIT,
 #if T3_DDR_CODE_NOT_USE
 		.cfg_board_common_setting.ac_pinmux = {
@@ -2099,9 +2115,9 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 			16, 17, 18, 19, 20, 21, 22, 23,
 			24, 25, 26, 27, 28, 29, 30, 31,
 			32, 33, 34, 35
-		},                                                   //d0-d31 dm0 dm1 dm2 dm3
+		},//d0-d31 dm0 dm1 dm2 dm3
 
-		.cfg_board_common_setting.ddr_vddee_setting = { 0					       },
+		.cfg_board_common_setting.ddr_vddee_setting = { 0 },
 		.cfg_board_SI_setting_ps.DRAMFreq = 1320,
 		.cfg_board_SI_setting_ps.PllBypassEn = 0,
 		.cfg_board_SI_setting_ps.training_SequenceCtrl = 0,
@@ -2113,7 +2129,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_p = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_n = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_odt_ohm_p = DDR_SOC_DATA_DRV_ODT_48_OHM,
-		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,                                                        //for pxp dram weak driver model
+		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,
 		.cfg_board_SI_setting_ps.dram_data_drv_ohm = DDR_DRAM_DDR4_DRV_34_OHM,
 		.cfg_board_SI_setting_ps.dram_data_odt_ohm = DDR_DRAM_DDR4_ODT_48_OHM,
 		//.cfg_board_SI_setting_ps.dram_data_wr_odt_ohm = DDR_DRAM_DDR4_WR_ODT_240_OHM,
@@ -2127,8 +2143,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.vref_ac_permil = 0,
 		.cfg_board_SI_setting_ps.vref_soc_data_permil = 0,
 		.cfg_board_SI_setting_ps.vref_dram_data_permil = 0,
-		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,                                                    //0,
-		.cfg_board_SI_setting_ps.training_phase_parameter = { 0						},
+		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,
+		.cfg_board_SI_setting_ps.training_phase_parameter = { 0 },
 		.cfg_board_SI_setting_ps.ac_trace_delay_org = {
 			128, 128, 128, 128, 128, 128, 128, 128,
 			384, 384, 384, 384, 384, 384, 384, 384,
@@ -2448,8 +2464,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.timming_max_valid_configs = 0,
 		.cfg_board_common_setting.timming_struct_version = 0,
 		.cfg_board_common_setting.timming_struct_org_size = sizeof(ddr_set_ps0_only_t),
-		.cfg_board_common_setting.timming_struct_real_size = 0,                                                                           //0
-		.cfg_board_common_setting.fast_boot = { 0					       },
+		.cfg_board_common_setting.timming_struct_real_size = 0,
+		.cfg_board_common_setting.fast_boot = { 0 },
 		//.cfg_board_common_setting.ddr_func = DDR_FUNC_CONFIG_DFE_FUNCTION,
 		.cfg_board_common_setting.board_id = CONFIG_BOARD_ID_MASK,
 		.cfg_board_common_setting.DramType = CONFIG_DDR_TYPE_DDR4,
@@ -2457,8 +2473,6 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_common_setting.DisabledDbyte = CONFIG_DISABLE_D32_D63,
 		.cfg_board_common_setting.dram_cs0_base_add = 0,
 		.cfg_board_common_setting.dram_cs1_base_add = 0,
-		//.cfg_board_common_setting.dram_cs0_size_MB				= CONFIG_DDR0_SIZE_1024MB,
-		//.cfg_board_common_setting.dram_cs1_size_MB				= CONFIG_DDR1_SIZE_0MB,
 		.cfg_board_common_setting.dram_ch0_size_MB =
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_01_SIZE_256_ID_OFFSET) +
 			(DRAM_SIZE_ID_256MBX2 << CONFIG_CS0_BYTE_23_SIZE_256_ID_OFFSET) +
@@ -2477,7 +2491,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		 //center_ssc_1000ppm,//SSC_DISABLE,(1 << 20) | (0 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.pll_ssc_mode = (1 << 20) | (1 << 8) | (2 << 4) | 0,
 		.cfg_board_common_setting.org_tdqs2dq = 0,
-		.cfg_board_common_setting.reserve1_test_function = { 0						    },
+		.cfg_board_common_setting.reserve1_test_function = { 0 },
 		.cfg_board_common_setting.ddr_dmc_remap = DDR_DMC_REMAP_DDR4_32BIT,
 
 #if T3_DDR_CODE_NOT_USE
@@ -2508,9 +2522,9 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 			16, 17, 18, 19, 20, 21, 22, 23,
 			24, 25, 26, 27, 28, 29, 30, 31,
 			32, 33, 34, 35
-		},                                                   //d0-d31 dm0 dm1 dm2 dm3
+		},//d0-d31 dm0 dm1 dm2 dm3
 
-		.cfg_board_common_setting.ddr_vddee_setting = { 0					       },
+		.cfg_board_common_setting.ddr_vddee_setting = { 0 },
 		.cfg_board_SI_setting_ps.DRAMFreq = 1320,
 		.cfg_board_SI_setting_ps.PllBypassEn = 0,
 		.cfg_board_SI_setting_ps.training_SequenceCtrl = 0,
@@ -2522,7 +2536,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_p = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_drv_ohm_n = DDR_SOC_DATA_DRV_ODT_40_OHM,
 		.cfg_board_SI_setting_ps.soc_data_odt_ohm_p = DDR_SOC_DATA_DRV_ODT_48_OHM,
-		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,                                                        //for pxp dram weak driver model
+		.cfg_board_SI_setting_ps.soc_data_odt_ohm_n = DDR_SOC_DATA_DRV_ODT_0_OHM,
 		.cfg_board_SI_setting_ps.dram_data_drv_ohm = DDR_DRAM_DDR4_DRV_34_OHM,
 		.cfg_board_SI_setting_ps.dram_data_odt_ohm = DDR_DRAM_DDR4_ODT_48_OHM,
 		//.cfg_board_SI_setting_ps.dram_data_wr_odt_ohm = DDR_DRAM_DDR4_WR_ODT_240_OHM,
@@ -2536,8 +2550,8 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_board_SI_setting_ps.vref_ac_permil = 0,
 		.cfg_board_SI_setting_ps.vref_soc_data_permil = 0,
 		.cfg_board_SI_setting_ps.vref_dram_data_permil = 0,
-		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,                                                    //0,
-		.cfg_board_SI_setting_ps.training_phase_parameter = { 0						},
+		.cfg_board_SI_setting_ps.max_core_timmming_frequency = 0,
+		.cfg_board_SI_setting_ps.training_phase_parameter = { 0 },
 		.cfg_board_SI_setting_ps.ac_trace_delay_org = {
 			128, 128, 128, 128, 128, 128, 128, 128,
 			384, 384, 384, 384, 384, 384, 384, 384,

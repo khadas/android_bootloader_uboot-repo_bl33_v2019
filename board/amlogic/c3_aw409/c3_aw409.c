@@ -22,6 +22,7 @@
 #include <linux/mtd/partitions.h>
 #include <asm/arch/bl31_apis.h>
 #include <amlogic/aml_mtd.h>
+#include <amlogic/storage.h>
 
 #ifdef CONFIG_AML_VPU
 #include <amlogic/media/vpu/vpu.h>
@@ -29,8 +30,11 @@
 #ifdef CONFIG_AML_VPP
 #include <amlogic/media/vpp/vpp.h>
 #endif
-#ifdef CONFIG_AML_LCD
-#include <amlogic/media/vout/lcd/aml_lcd.h>
+#ifdef CONFIG_AML_HDMITX20
+#include <amlogic/media/vout/hdmitx/hdmitx_module.h>
+#endif
+#ifdef CONFIG_AML_CVBS
+#include <amlogic/media/vout/aml_cvbs.h>
 #endif
 
 DECLARE_GLOBAL_DATA_PTR;
@@ -81,6 +85,12 @@ int active_clk(void)
 	return 0;
 }
 
+#ifdef CONFIG_AML_HDMITX20
+static void hdmitx_set_hdmi_5v(void)
+{
+	/*Power on VCC_5V for HDMI_5V */
+}
+#endif
 void board_init_mem(void)
 {
 #if 1
@@ -99,9 +109,29 @@ void board_init_mem(void)
 #endif
 }
 
+static void ddr_save_fastboot_para(void)
+{
+	unsigned long addr = 0x1210400UL;
+	char str[128] = {};
+
+	extern struct storage_t *store_get_current(void);
+
+	if (!memcmp((void *)addr, "DDRPARAMS", 8)) { // match tag
+		if (!store_get_current()) {
+			sprintf(str, "store init");
+			run_command(str, 0);
+		}
+		printf("get ddr params\n");
+		printf("\nstore rsv write ddr-parameter 0x%08lx 0x%08x\n", addr + 8, 2048);
+		sprintf(str, "store rsv write ddr-parameter 0x%08lx 0x%08x\n", addr + 8, 2048);
+		run_command(str, 0);
+	}
+}
+
 int board_init(void)
 {
 	printf("board init\n");
+	ddr_save_fastboot_para();
 
 	/* The non-secure watchdog is enabled in BL2 TEE, disable it */
 	run_command("watchdog off", 0);
@@ -128,6 +158,10 @@ int board_init(void)
 #if 0
 	active_clk();
 #endif
+#ifdef CONFIG_AML_HDMITX20
+	hdmitx_set_hdmi_5v();
+	hdmitx_init();
+#endif
 #endif // #if !defined(CONFIG_PXP_DDR) //bypass below operations for pxp
 	pinctrl_devices_active(PIN_CONTROLLER_NUM);
 	return 0;
@@ -151,8 +185,8 @@ int board_late_init(void)
 		setenv upgrade_step 2; saveenv; fi;",
 		    0);
 	board_init_mem();
-	run_command("run bcb_cmd", 0);
-
+	//run_command("run bcb_cmd", 0);
+/*
 #ifndef CONFIG_SYSTEM_RTOS	//pure rtos not need dtb
 	if (run_command("run common_dtb_load", 0)) {
 		printf("Fail in load dtb with cmd[%s]\n", env_get("common_dtb_load"));
@@ -163,10 +197,13 @@ int board_late_init(void)
 		0);
 	}
 #endif //#ifndef CONFIG_SYSTEM_RTOS //pure rtos not need dtb
+*/
 
 #ifdef CONFIG_AML_FACTORY_BURN_LOCAL_UPGRADE	//try auto upgrade from ext-sdcard
 	aml_try_factory_sdcard_burning(0, gd->bd);
 #endif //#ifdef CONFIG_AML_FACTORY_BURN_LOCAL_UPGRADE
+
+/*
 	//auto enter usb mode after board_late_init if 'adnl.exe setvar burnsteps 0x1b8ec003'
 #if defined(CONFIG_AML_V3_FACTORY_BURN) && defined(CONFIG_AML_V3_USB_TOOl)
 	if (readl(SYSCTRL_SEC_STICKY_REG2) == 0x1b8ec003) {
@@ -174,6 +211,7 @@ int board_late_init(void)
 		//
 	}
 #endif //#if defined(CONFIG_AML_V3_FACTORY_BURN) && defined(CONFIG_AML_V3_USB_TOOl)
+*/
 #endif // #if !defined(CONFIG_PXP_DDR) //bypass below operations for pxp
 
 #ifdef CONFIG_AML_VPU
@@ -185,8 +223,8 @@ int board_late_init(void)
 #ifdef CONFIG_AML_LCD
 	lcd_probe();
 #endif
-	run_command("amlsecurecheck", 0);
-	run_command("update_tries", 0);
+	//run_command("amlsecurecheck", 0);
+	//run_command("update_tries", 0);
 
 	unsigned char chipid[16];
 

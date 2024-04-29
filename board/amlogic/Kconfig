@@ -855,6 +855,10 @@ config CHIPSET_VARIANT_IPC
 	string "C3 CHIPSET VARIANT IPC"
 	default ""
 
+config IPC_TYPE
+	string "C3 use fastboot(bl22)/normal(without bl22)"
+	default ""
+
 config AMLOGIC_KEY_TYPE
         string "C3 AMLOGIC KEY TYPE"
         default "dev-keys"

@@ -528,6 +528,8 @@ __attribute__ ((section(".misc_param"))) = {
 	{ PADCTRL_PIN_MUX_REGB,	   (0 << 12),	  (0xf << 12), 0, 0, 0 },
 	{ PADCTRL_GPIOA_O,	       (0 << 3),	  (0x1 << 3), 0, 0, 0 },
 	{ PADCTRL_GPIOA_OEN,	   (0 << 3),	  (0x1 << 3), 0, 0, 0 },
+	/* add for DIS as GPIO read function */
+	{ PADCTRL_GPIODSI_IE,	   (0x3FF << 0), (0x3FF << 0), 0, 0, 0},
 #ifdef CONFIG_NOVERBOSE_BUILD
 	/* use acs flag to disable uart print in each blx
 	 * reg must be UART_B_WFIFO, flags: 1 --> disable uart print, 0: enable

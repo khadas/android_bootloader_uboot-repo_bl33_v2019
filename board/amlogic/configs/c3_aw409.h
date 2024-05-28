@@ -82,11 +82,9 @@
 	"os_ident_addr=0x00500000\0"\
 	"loadaddr_rtos=0x00080000\0"\
 	"loadaddr_kernel=0x01080000\0"\
-	"dv_fw_addr=0xa00000\0"\
 	"otg_device=1\0" \
 	"dtb_mem_addr=0x01000000\0" \
 	"fb_addr=0x00300000\0" \
-	"hdr_policy=0\0" \
 	"usb_burning=" CONFIG_USB_TOOL_ENTRY "\0" \
 	"sdcburncfg=aml_sdc_burn.ini\0"\
 	"EnableSelinux=enforcing\0" \
@@ -102,8 +100,7 @@
 	"fs_type=""rootfstype=ramfs""\0"\
 	"initargs="\
 	"init=/init " CONFIG_KNL_LOG_LEVEL "console=ttyS0,921600 no_console_suspend "\
-	"earlycon=aml_uart,0xfe07a000 ramoops.pstore_en=1 ramoops.record_size=0x8000 "\
-	"ramoops.console_size=0x4000 loop.max_part=4 scramble_reg=0xfe02e030 "\
+	"earlycon=aml_uart,0xfe07a000 "\
 	"\0"\
 	"upgrade_check="\
 	"echo recovery_status=${recovery_status};"\
@@ -141,29 +138,6 @@
 		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
 		"bootm ${loadaddr_kernel};"\
 		"\0" \
-	 "update="\
-		/*first usb burning, second sdc_burn, third ext-sd autoscr/recovery, last udisk autoscr/recovery*/\
-		"run usb_burning; "\
-		"run recovery_from_sdcard;"\
-		"run recovery_from_udisk;"\
-		"run recovery_from_flash;"\
-		"\0"\
-	"recovery_from_fat_dev="\
-		"setenv loadaddr ${loadaddr_kernel};"\
-		"if fatload ${fatload_dev} 0 ${loadaddr} aml_autoscript; then autoscr ${loadaddr}; fi;"\
-		"if fatload ${fatload_dev} 0 ${loadaddr} recovery.img; then "\
-			"if fatload ${fatload_dev} 0 ${dtb_mem_addr} dtb.img; then echo ${fatload_dev} dtb.img loaded; fi;"\
-			"setenv bootargs ${bootargs} ${fs_type};"\
-			"bootm ${loadaddr};fi;"\
-		"\0"\
-	"recovery_from_udisk="\
-		"setenv fatload_dev usb;"\
-		"if usb start 0; then run recovery_from_fat_dev; fi;"\
-		"\0"\
-	"recovery_from_sdcard="\
-		"setenv fatload_dev mmc;"\
-		"if mmcinfo; then run recovery_from_fat_dev; fi;"\
-		"\0"\
 	"recovery_from_flash="\
 		"run storage_param;"\
 		"setenv loadaddr ${loadaddr_kernel};"\
@@ -176,6 +150,8 @@
 		"\0"\
 	"bcb_cmd="\
 		"get_valid_slot;"\
+		"\0"\
+	"mtdbootparts=mtdbootparts=aml-nand:128k(bl2e),128k(bl2x),0k(ddrfip),512k(devfip)" \
 		"\0"\
 	"storage_param="\
 		"store param;"\

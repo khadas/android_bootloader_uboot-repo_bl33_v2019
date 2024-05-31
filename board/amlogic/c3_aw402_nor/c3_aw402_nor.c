@@ -284,18 +284,18 @@ static const struct mtd_partition spiflash_partitions[] = {
 	 .size = 1 * SZ_256K,
 	  },
 	{
-	 .name = "dtb",
+	 .name = "kernel",
 	 .offset = 0,
-	 .size = 1 * SZ_256K,
+	 .size = 4 * SZ_1M,
 	  },
 	{
-	 .name = "kernel",
+	 .name = "rootfs",
 	 .offset = 0,
 	 .size = 4 * SZ_1M,
 	  },
 	/* last partition get the rest capacity */
 	{
-	 .name = "rootfs",
+	 .name = "vender",
 	 .offset = MTDPART_OFS_APPEND,
 	 .size = MTDPART_SIZ_FULL,
 	}

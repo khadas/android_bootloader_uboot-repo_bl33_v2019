@@ -95,7 +95,7 @@
 	"lock=10101000\0"\
 	"recovery_offset=0\0"\
 	"active_slot=normal\0"\
-	"boot_part=boot\0"\
+	"boot_part=kernel\0"\
 	"Irq_check_en=0\0"\
 	"common_dtb_load=" CONFIG_DTB_LOAD "\0"\
 	"fatload_dev=usb\0"\
@@ -139,36 +139,18 @@
 		"run storage_param;"\
 		"run common_dtb_load;"\
 		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
-		"store read 0x01a80000 system 0 0x300000;bootm ${loadaddr_kernel};"\
+		"store read 0x01a80000 rootfs 0 0x300000;bootm ${loadaddr_kernel};"\
 		"\0" \
 	"storeboot_ramdisk="\
 		"run storage_param;"\
 		"run common_dtb_load;"\
 		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
-		"store read 0x01a80000 system 0 0x300000;bootm ${loadaddr_kernel};"\
+		"store read 0x01a80000 rootfs 0 0x300000;bootm ${loadaddr_kernel};"\
 		"\0" \
 	 "update="\
 		/*first usb burning, second sdc_burn, third ext-sd autoscr/recovery, last udisk autoscr/recovery*/\
 		"run usb_burning; "\
-		"run recovery_from_sdcard;"\
-		"run recovery_from_udisk;"\
 		"run recovery_from_flash;"\
-		"\0"\
-	"recovery_from_fat_dev="\
-		"setenv loadaddr ${loadaddr_kernel};"\
-		"if fatload ${fatload_dev} 0 ${loadaddr} aml_autoscript; then autoscr ${loadaddr}; fi;"\
-		"if fatload ${fatload_dev} 0 ${loadaddr} recovery.img; then "\
-			"if fatload ${fatload_dev} 0 ${dtb_mem_addr} dtb.img; then echo ${fatload_dev} dtb.img loaded; fi;"\
-			"setenv bootargs ${bootargs} ${fs_type};"\
-			"bootm ${loadaddr};fi;"\
-		"\0"\
-	"recovery_from_udisk="\
-		"setenv fatload_dev usb;"\
-		"if usb start 0; then run recovery_from_fat_dev; fi;"\
-		"\0"\
-	"recovery_from_sdcard="\
-		"setenv fatload_dev mmc;"\
-		"if mmcinfo; then run recovery_from_fat_dev; fi;"\
 		"\0"\
 	"recovery_from_flash="\
 		"run storage_param;"\

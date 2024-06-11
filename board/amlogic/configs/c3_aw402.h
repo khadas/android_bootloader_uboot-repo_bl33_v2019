@@ -7,6 +7,7 @@
 #define __BOARD_CFG_H__
 
 #include <asm/arch/cpu.h>
+#include <version.h>
 
 /*
  * platform power init config
@@ -271,7 +272,11 @@
 #endif
 
 /* mtd advance mode layout board config */
+#ifdef CONFIG_TEE_TYPE
+#define BOARD_DEVFIP_SIZE	0xf5000
+#else
 #define BOARD_DEVFIP_SIZE	0x76000
+#endif
 #define BOARD_BL2EX_BACKUPS	4
 #define BOARD_DDRFIP_SIZE	0x1c0000
 #define BOARD_DEVFIP_BACKUPS	2

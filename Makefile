@@ -1747,6 +1747,10 @@ ifeq ("$(CONFIG_NASC_NAGRA_TIER_1)", "1")
 	echo "#define CONFIG_NASC_NAGRA_TIER_1" \"$(CONFIG_NASC_NAGRA_TIER_1)\" >> $(version_h)
 endif
 
+ifeq ("$(CONFIG_TEE_TYPE)", "8m")
+	echo "#define CONFIG_TEE_TYPE" \"1\" >> $(version_h)
+endif
+
 $(timestamp_h): $(srctree)/Makefile FORCE
 	$(call filechk,timestamp.h)
 

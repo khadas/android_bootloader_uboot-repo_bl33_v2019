@@ -902,12 +902,6 @@ config C3_AW402_NOR
 	help
 		Select C3 AW402 nor config
 
-config C3_AW402S
-	bool "C3_AW402S"
-	select TARGET_C3_AW402S
-	help
-		Select C3 AW402S config
-
 config C3_AW419
 	bool "C3_AW419"
 	select TARGET_C3_AW419
@@ -944,10 +938,6 @@ config TARGET_C3_AW402
 config TARGET_C3_AW402_NOR
 	bool "C3 AW402 board nor"
 	depends on C3_AW402_NOR
-
-config TARGET_C3_AW402S
-	bool "C3 AW402S board"
-	depends on C3_AW402S
 
 config TARGET_C3_AW419
 	bool "C3 AW419 board"
@@ -1941,8 +1931,6 @@ source "board/amlogic/c3_aw409_nor/Kconfig"
 source "board/amlogic/c3_aw402/Kconfig"
 
 source "board/amlogic/c3_aw402_nor/Kconfig"
-
-source "board/amlogic/c3_aw402s/Kconfig"
 
 source "board/amlogic/c3_aw419/Kconfig"
 

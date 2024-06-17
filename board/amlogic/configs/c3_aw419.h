@@ -125,7 +125,7 @@
 	"common_dtb_load=" CONFIG_DTB_LOAD "\0"\
 	"get_os_type=if store read ${os_ident_addr} ${boot_part} 0 0x1000; then os_ident ${os_ident_addr}; fi\0"\
 	"fatload_dev=usb\0"\
-	"fs_type=""rootfstype=ramfs""\0"\
+	"fs_type=""rootfstype=squashfs""\0"\
 	"initargs="\
 	"init=/init " CONFIG_KNL_LOG_LEVEL "console=ttyS0,921600 no_console_suspend "\
 	"earlycon=aml_uart,0xfe07a000 ramoops.pstore_en=1 ramoops.record_size=0x8000 "\
@@ -175,6 +175,13 @@
 			"setenv loadaddr ${loadaddr_rtos};"\
 			"store read ${loadaddr} ${boot_part} 0 0x400000;"\
 			"bootm ${loadaddr};"\
+		"else if test ${os_type} = fdt; then "\
+			"setenv loadaddr ${loadaddr_kernel};"\
+			"setenv dtb_mem_addr ${loadaddr_kernel};"\
+			"setenv initrd_high 0xFC00000;"\
+			"setenv bootargs ${bootargs} init=/sbin/init root=/dev/mtdblock9;"\
+			"store read ${loadaddr} ${boot_part} 0 0x1000000;"\
+			"bootm ${loadaddr};"\
 		"else if test ${os_type} = kernel; then "\
 			"get_system_as_root_mode;"\
 			"echo system_mode in storeboot: ${system_mode};"\
@@ -191,7 +198,7 @@
 			"if fdt addr ${dtb_mem_addr}; then else echo retry common dtb; run common_dtb_load; fi;"\
 			"setenv loadaddr ${loadaddr_kernel};"\
 			"if imgread kernel ${boot_part} ${loadaddr}; then bootm ${loadaddr}; fi;"\
-		"else echo wrong OS format ${os_type}; fi;fi;"\
+		"else echo wrong OS format ${os_type}; fi;fi;fi;"\
 		"echo try upgrade as booting failure; run update;"\
 		"\0" \
 	 "update="\
@@ -519,7 +526,8 @@
 //#define CONFIG_CMD_STARTDSP
 
 //use hardware sha2
-#define CONFIG_AML_HW_SHA2
+//disable to use armce
+//#define CONFIG_AML_HW_SHA2
 
 #define CONFIG_MULTI_DTB    1
 

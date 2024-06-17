@@ -255,9 +255,21 @@
 
 /* mtd advance mode layout board config */
 #ifdef CONFIG_TEE_TYPE
-#define BOARD_DEVFIP_SIZE	0xf5000
+	#if defined(CONFIG_BL33_SIZE_SMALL)
+		#define BOARD_DEVFIP_SIZE   0x105000		// BL33_SIZE is "s", size +64k
+	#elif defined(CONFIG_BL33_SIZE_MEDIUM)
+		#define BOARD_DEVFIP_SIZE   0x115000		// BL33_SIZE is "m", size +128k
+	#else
+		#define BOARD_DEVFIP_SIZE	0xf5000			// BL33_SIZE default "xs"
+	#endif
 #else
-#define BOARD_DEVFIP_SIZE	0x76000
+	#if defined(CONFIG_BL33_SIZE_SMALL)
+		#define BOARD_DEVFIP_SIZE   0x86000		// BL33_SIZE is "s", size +64k
+	#elif defined(CONFIG_BL33_SIZE_MEDIUM)
+		#define BOARD_DEVFIP_SIZE   0x96000		// BL33_SIZE is "m", size +128k
+	#else
+		#define BOARD_DEVFIP_SIZE	0x76000		// BL33_SIZE default "xs"
+	#endif
 #endif
 #define BOARD_BL2EX_BACKUPS	4
 #define BOARD_DDRFIP_SIZE	0x1c0000

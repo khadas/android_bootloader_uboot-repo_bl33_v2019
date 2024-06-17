@@ -152,7 +152,8 @@ INCLUDES		+= -Iinclude/bl2			\
 				-Iinclude/stdlib		\
 				-Iinclude/stdlib/sys		\
 				${PLAT_INCLUDES}		\
-				${SPD_INCLUDES}
+				${SPD_INCLUDES}			\
+		-include $(srctree)/include/linux/kconfig.h
 
 # Process DEBUG flag
 $(eval $(call assert_boolean,DEBUG))

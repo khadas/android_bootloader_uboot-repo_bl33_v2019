@@ -320,18 +320,21 @@
 			"fi; "\
 		"else if test ${reboot_mode} = cold_boot; then "\
 			"if test ${powermode} = on; then "\
-				"echo powermode : ${powermode} ,bootup_display on; "\
 				"setenv bootup_display on; "\
+			"else if test ${powermode} = standby; then "\
+				"setenv bootup_display off; "\
 			"else if test ${powermode} = last; then "\
 				"if test ${suspend} = off; then "\
-					"echo suspend : ${suspend} ,bootup_display on; "\
+					"echo suspend : ${suspend}; "\
 					"setenv bootup_display on; "\
 				"fi; "\
-			"fi;fi; "\
+			"fi;fi;fi; "\
+		"else if test ${reboot_mode} = quiescent; then "\
+			"setenv bootup_display off; "\
 		"else "\
 			"echo reboot_mode is normal;"\
 			"setenv bootup_display on; "\
-		"fi;fi; "\
+		"fi;fi;fi; "\
 		"\0"\
 		"cmdline_keys="\
 			"setenv usid t968d4${cpu_id};"\

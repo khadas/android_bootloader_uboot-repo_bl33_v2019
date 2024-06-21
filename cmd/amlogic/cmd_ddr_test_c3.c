@@ -483,7 +483,7 @@ ddr_base_address_table_t __ddr_base_address_table[] = {
 	#endif
 	// force id use id mask
 	{
-		.soc_family_name = "UKNOWN",
+		.soc_family_name = "UNKNOWN",
 		.chip_id = CHIP_ID_MASK,
 		.preg_sticky_reg0 = (0xff634400 + (0x070 << 2)),        //PREG_STICKY_G12A_REG0
 		.ddr_phy_base_address = 0xfe000000,
@@ -7273,7 +7273,7 @@ uint32_t ddr_phy_training_reg_read_write(ddr_set_t_c2 *p_ddrs, char index,
 			wr_reg(reg_add_fine, ((rd_reg(reg_add_fine)) & (reg_add_fine_bit_mask))
 			       | ((delay_new_value & 0xffff) << (ddr_mask_convert_offset(reg_add_fine_bit_mask))));
 		ddr_udelay_dummy(1);
-		//wr_reg(p_ddr_base->ddr_phy_base_address + 0x2440, 1); //no need force release ,because maybe have glitch when ddr read/write ,must upadate on the rfc stage
+		//wr_reg(p_ddr_base->ddr_phy_base_address + 0x2440, 1); //no need force release ,because maybe have glitch when ddr read/write ,must update on the rfc stage
 		//wr_reg(p_ddr_base->ddr_phy_base_address + 0x2440, 2);
 		//ddr_udelay_dummy(1);
 		//wr_reg(p_ddr_base->ddr_phy_base_address + 0x2440, 0);
@@ -7281,7 +7281,7 @@ uint32_t ddr_phy_training_reg_read_write(ddr_set_t_c2 *p_ddrs, char index,
 		wr_reg((p_ddr_base->ddr_dmc_refresh_ctrl_address), (temp_save & (~((1 << 22) | (1 << 4)))));
 		ddr_udelay_dummy(1);
 		wr_reg((p_ddr_base->ddr_dmc_refresh_ctrl_address), (temp_save & (~((1 << 22)))) | (1 << 4));
-		ddr_udelay_dummy(40);        //since we are use 3 refresh time ,so shuld  over 4*7.8us make sure a update command send out ,then maybe fail
+		ddr_udelay_dummy(40);        //since we are use 3 refresh time ,so should  over 4*7.8us make sure a update command send out ,then maybe fail
 		wr_reg((p_ddr_base->ddr_dmc_refresh_ctrl_address), (temp_save & (~((1 << 22)))) | (1 << 4));
 		ddr_udelay_dummy(1);
 		wr_reg((p_ddr_base->ddr_dmc_refresh_ctrl_address), (temp_save));

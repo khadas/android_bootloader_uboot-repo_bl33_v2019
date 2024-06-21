@@ -282,7 +282,7 @@ static const struct mtd_partition spiflash_partitions[] = {
 	{
 	 .name = "env",
 	 .offset = 0,
-	 .size = 1 * SZ_256K,
+	 .size = CONFIG_ENV_SIZE,
 	  },
 	{
 	 .name = "kernel",

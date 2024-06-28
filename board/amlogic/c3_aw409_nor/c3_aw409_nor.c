@@ -289,6 +289,11 @@ static const struct mtd_partition spiflash_partitions[] = {
 	 .offset = 0,
 	 .size = 4 * SZ_1M,
 	  },
+	{
+	 .name = "recovery",
+	 .offset = 0,
+	 .size = 2.5 * SZ_1M,
+	  },
 	/* last partition get the rest capacity */
 	{
 	 .name = "rootfs",

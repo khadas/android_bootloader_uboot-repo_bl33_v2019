@@ -278,6 +278,12 @@ int ft_board_setup(void *blob, bd_t *bd)
 /* partition table for spinor flash */
 #ifdef CONFIG_SPI_FLASH
 static const struct mtd_partition spiflash_partitions[] = {
+	 // uboot 832KB
+	{
+	 .name = "rtos",
+	 .offset = 0,
+	 .size = 0.5 * SZ_1M,
+	  },
 	{
 	 .name = "env",
 	 .offset = 0,
@@ -286,18 +292,28 @@ static const struct mtd_partition spiflash_partitions[] = {
 	{
 	 .name = "kernel",
 	 .offset = 0,
-	 .size = 4 * SZ_1M,
+	 .size = 3.5 * SZ_1M,
+	  },
+	{
+	 .name = "recovery",
+	 .offset = 0,
+	 .size = 2.5 * SZ_1M,
 	  },
 	{
 	 .name = "rootfs",
 	 .offset = 0,
-	 .size = 4 * SZ_1M,
+	 .size = 3 * SZ_1M,
 	  },
 	/* last partition get the rest capacity */
 	{
-	 .name = "vender",
+	 .name = "vendor",
 	 .offset = MTDPART_OFS_APPEND,
-	 .size = MTDPART_SIZ_FULL,
+	 .size = 5.5 * SZ_1M,
+	},
+	{
+	 .name = "data",
+	 .offset = MTDPART_OFS_APPEND,
+	 .size = MTDPART_SIZ_FULL, /*128KB*/
 	}
 };
 

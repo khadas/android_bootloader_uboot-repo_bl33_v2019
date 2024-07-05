@@ -947,7 +947,7 @@ config TARGET_C3_AW429
 choice
 	prompt "c3 bl33 bin size"
 	default BL33_SIZE_EXTRASMALL
-	depends on C3_AW402 || C3_AW409 || C3_AW402_NOR || C3_AW409_NOR
+	depends on C3_AW402 || C3_AW409 || C3_AW402_NOR || C3_AW409_NOR ||C3_AW429
 
 config BL33_SIZE_EXTRASMALL
 	bool "extra small"
@@ -968,7 +968,7 @@ endchoice
 
 config BL33_SIZE
 	string
-	default "xs" if BL33_SIZE_EXTRA_SMALL
+	default "xs" if BL33_SIZE_EXTRASMALL
 	default "s" if BL33_SIZE_SMALL
 	default "m" if BL33_SIZE_MEDIUM
 

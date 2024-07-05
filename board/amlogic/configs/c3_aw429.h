@@ -7,6 +7,7 @@
 #define __BOARD_CFG_H__
 
 #include <asm/arch/cpu.h>
+#include <version.h>
 
 /*
  * platform power init config
@@ -81,27 +82,11 @@
 	"jtag=disable\0"\
 	"loadaddr=0x00020000\0"\
 	"os_ident_addr=0x00500000\0"\
-	"loadaddr_rtos=0x00001000\0"\
+	"loadaddr_rtos=0x00080000\0"\
 	"loadaddr_kernel=0x01080000\0"\
-	"dv_fw_addr=0xa00000\0"\
 	"otg_device=1\0" \
-	"panel_type=mipi_0\0" \
-	"outputmode=panel\0" \
-	"hdmimode=none\0" \
-	"colorattribute=444,8bit\0"\
-	"cvbsmode=576cvbs\0" \
-	"display_width=1024\0" \
-	"display_height=600\0" \
-	"display_bpp=16\0" \
-	"display_color_index=16\0" \
-	"display_layer=osd0\0" \
-	"display_color_fg=0xffff\0" \
-	"display_color_bg=0\0" \
 	"dtb_mem_addr=0x01000000\0" \
 	"fb_addr=0x00300000\0" \
-	"fb_width=1024\0" \
-	"fb_height=600\0" \
-	"hdr_policy=0\0" \
 	"usb_burning=" CONFIG_USB_TOOL_ENTRY "\0" \
 	"sdcburncfg=aml_sdc_burn.ini\0"\
 	"EnableSelinux=enforcing\0" \
@@ -117,9 +102,7 @@
 	"fs_type=""rootfstype=ramfs""\0"\
 	"initargs="\
 	"init=/init " CONFIG_KNL_LOG_LEVEL "console=ttyS0,921600 no_console_suspend "\
-	"earlycon=aml_uart,0xfe07a000 ramoops.pstore_en=1 ramoops.record_size=0x8000 "\
-	"ramoops.console_size=0x4000 loop.max_part=4 scramble_reg=0xfe02e030 "\
-	"debug "\
+	"earlycon=aml_uart,0xfe07a000 "\
 	"\0"\
 	"upgrade_check="\
 	"echo recovery_status=${recovery_status};"\
@@ -133,7 +116,7 @@
 		"setenv bootargs ${initargs} otg_device=${otg_device};"\
 		"\0"\
 	"bootcmd="\
-		"run storeboot_ramdisk;"\
+		"run storeboot;"\
 		"\0"\
 	"switch_bootmode="\
 		"get_rebootmode;"\
@@ -153,38 +136,12 @@
 		"\0" \
 	"storeboot="\
 		"run storage_param;"\
+		"run common_dtb_load;"\
 		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
-		"store read 0x01a80000 system 0 0x300000;bootm ${loadaddr_kernel};"\
-		"\0" \
-	"storeboot_ramdisk="\
-		"run storage_param;"\
-		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
-		"store read 0x01a80000 system 0 0x300000;bootm ${loadaddr_kernel};"\
-		"\0" \
-	 "update="\
-		/*first usb burning, second sdc_burn, third ext-sd autoscr/recovery, last udisk autoscr/recovery*/\
-		"run usb_burning; "\
-		"run recovery_from_sdcard;"\
-		"run recovery_from_udisk;"\
-		"run recovery_from_flash;"\
-		"\0"\
-	"recovery_from_fat_dev="\
-		"setenv loadaddr ${loadaddr_kernel};"\
-		"if fatload ${fatload_dev} 0 ${loadaddr} aml_autoscript; then autoscr ${loadaddr}; fi;"\
-		"if fatload ${fatload_dev} 0 ${loadaddr} recovery.img; then "\
-			"if fatload ${fatload_dev} 0 ${dtb_mem_addr} dtb.img; then echo ${fatload_dev} dtb.img loaded; fi;"\
-			"setenv bootargs ${bootargs} ${fs_type};"\
-			"bootm ${loadaddr};fi;"\
-		"\0"\
-	"recovery_from_udisk="\
-		"setenv fatload_dev usb;"\
-		"if usb start 0; then run recovery_from_fat_dev; fi;"\
-		"\0"\
-	"recovery_from_sdcard="\
-		"setenv fatload_dev mmc;"\
-		"if mmcinfo; then run recovery_from_fat_dev; fi;"\
+		"bootm ${loadaddr_kernel};"\
 		"\0"\
 	"recovery_from_flash="\
+		"run storage_param;"\
 		"setenv loadaddr ${loadaddr_kernel};"\
 		"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} "\
 		"recovery_part=${recovery_part} recovery_offset=${recovery_offset};"\
@@ -195,6 +152,8 @@
 		"\0"\
 	"bcb_cmd="\
 		"get_valid_slot;"\
+		"\0"\
+	"mtdbootparts=mtdbootparts=aml-nand:128k(bl2e),128k(bl2x),0k(ddrfip),512k(devfip)" \
 		"\0"\
 	"storage_param="\
 		"store param;"\
@@ -215,7 +174,7 @@
 
 /* #define CONFIG_ENV_IS_NOWHERE  1 */
 #define CONFIG_ENV_SIZE   (64 * 1024)
-#define CONFIG_FIT 1
+//#define CONFIG_FIT 1
 #define CONFIG_OF_LIBFDT 1
 
 //#define CONFIG_ANDROID_BOOT_IMAGE 1
@@ -283,6 +242,39 @@
 #error CONFIG_SPI_NAND/CONFIG_MTD_SPI_NAND/CONFIG_MESON_NFC can not support at the sametime;
 #endif
 
+/* mtd advance mode layout board config */
+#ifdef CONFIG_TEE_TYPE
+	#if defined(CONFIG_BL33_SIZE_SMALL)
+		#define BOARD_DEVFIP_SIZE   0x105000		// BL33_SIZE is "s", size +64k
+	#elif defined(CONFIG_BL33_SIZE_MEDIUM)
+		#define BOARD_DEVFIP_SIZE   0x115000		// BL33_SIZE is "m", size +128k
+	#else
+		#define BOARD_DEVFIP_SIZE	0xf5000			// BL33_SIZE default "xs"
+	#endif
+#else
+	#if defined(CONFIG_BL33_SIZE_SMALL)
+		#define BOARD_DEVFIP_SIZE   0x86000		// BL33_SIZE is "s", size +64k
+	#elif defined(CONFIG_BL33_SIZE_MEDIUM)
+		#define BOARD_DEVFIP_SIZE   0x96000		// BL33_SIZE is "m", size +128k
+	#else
+		#define BOARD_DEVFIP_SIZE	0x76000		// BL33_SIZE default "xs"
+	#endif
+#endif
+#define BOARD_BL2EX_BACKUPS	4
+#define BOARD_DDRFIP_SIZE	0
+#define BOARD_DEVFIP_BACKUPS	2
+#define BOARD_SNOR_DDR_PARAM_SIZE	4096
+
+#define BOARD_NAND_RSV_CONFIG
+#ifdef BOARD_NAND_RSV_CONFIG
+#define	NAND_RSV_BLOCK_NUM	24
+#define	NAND_GAP_BLOCK_NUM	4
+#define	NAND_BBT_BLOCK_NUM	4
+#define	NAND_ENV_BLOCK_NUM	4
+#define	NAND_KEY_BLOCK_NUM	4
+#define	NAND_DTB_BLOCK_NUM	4
+#define	NAND_DDR_BLOCK_NUM	4
+#endif
 /* #define		CONFIG_AML_SD_EMMC 1 */
 #ifdef CONFIG_AML_SD_EMMC
 	#define		CONFIG_GENERIC_MMC 1
@@ -303,9 +295,8 @@
 #define AML_VPU_CLK_LEVEL_DFT 4
 
 /* osd */
-#define OSD_SCALE_ENABLE
-#define AML_C3_DISPLAY
-#define OSD_SLT_DISABLE
+//#define OSD_SCALE_ENABLE
+//#define AML_OSD_HIGH_VERSION
 
 /* USB
  * Enable CONFIG_MUSB_HCD for Host functionalities MSC, keyboard
@@ -386,6 +377,7 @@
 #define CONFIG_SYS_MEM_TOP_HIDE		0x001000000
 
 #define CONFIG_CPU_ARMV8
+#define CONFIG_USEMMU_BOARDF
 
 /* define CONFIG_UPDATE_MMU_TABLE for need update mmu */
 #define CONFIG_UPDATE_MMU_TABLE
@@ -403,7 +395,6 @@
 //#define CONFIG_AML_HW_SHA2
 
 #define CONFIG_MULTI_DTB    1
-#define DTB_BIND_KERNEL 1
 
 /* support secure boot */
 #define CONFIG_AML_SECURE_UBOOT   1
@@ -436,5 +427,6 @@
 #undef CONFIG_BOOTM_VXWORKS
 // #undef CONFIG_BZIP2
 
+#define CONFIG_REDUCE_CODE_SIZE
 #endif
 

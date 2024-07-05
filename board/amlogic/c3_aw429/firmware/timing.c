@@ -134,7 +134,7 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 	.cfg_board_common_setting.timming_struct_version = 0,
 	.cfg_board_common_setting.timming_struct_org_size = sizeof(ddr_set_ps0_only_t),
 	.cfg_board_common_setting.timming_struct_real_size = 0,
-	.cfg_board_common_setting.fast_boot = { 0, 0, 0, 0},//{ 0, 0, (1 << 3) | (4)},
+	.cfg_board_common_setting.fast_boot = { 0x1, 0, 0, 0},//{ 0, 0, (1 << 3) | (4)},
 	.cfg_board_common_setting.ddr_func = DDR_FUNC | DDR_FUNC_ENABLE_DDR_ID |
 		DDR_FUNC_CONFIG_DFE_FUNCTION,
 	.cfg_board_common_setting.board_id = CONFIG_BOARD_ID_MASK,
@@ -476,7 +476,8 @@ __attribute__ ((section(".clk_param"))) = {
 
 bl2_reg_t __bl2_reg[] __attribute__ ((section(".generic_param"))) = {
 	//need fine tune
-	{ 0, 0, 0xffffffff, 0, 0, 0 },
+	{0, 0, 0xffffffff, 0, 0x1, 0},    //flag: 1=disable bl32 0=enable bl32
+	{ 0, 0, 0xffffffff, 0, 1, 0 },
 };
 
 /* gpio/pinmux/pwm init */
@@ -522,17 +523,16 @@ __attribute__ ((section(".misc_param"))) = {
 #endif
 };
 
-#define DEV_FIP_SIZE 0x300000
-#define DDR_FIP_SIZE 0x40000
 /* for all the storage parameter */
 #ifdef CONFIG_MTD_SPI_NAND
 /* for spinand storage parameter */
 storage_parameter_t __store_para __attribute__ ((section(".store_param"))) = {
 	.common				= {
 		.version = 0x01,
-		.device_fip_container_size = DEV_FIP_SIZE,
-		.device_fip_container_copies = 4,
-		.ddr_fip_container_size = DDR_FIP_SIZE,
+		.device_fip_container_size = BOARD_DEVFIP_SIZE,
+		.device_fip_container_copies = ((BOARD_BL2EX_BACKUPS << 16) |
+						BOARD_DEVFIP_BACKUPS),
+		.ddr_fip_container_size = BOARD_DDRFIP_SIZE,
 	},
 	.nand				= {
 		.version = 0x02,
@@ -544,7 +544,7 @@ storage_parameter_t __store_para __attribute__ ((section(".store_param"))) = {
 		.setup_data.spi_nand_page_size = 2048,
 		/* planes per lun get from info page, not used here */
 		.reserved.spi_nand_planes_per_lun = (1 << 0) | (64 << 8) | (0x3b << 16),
-		.reserved_area_blk_cnt = 48,
+		.reserved_area_blk_cnt = NAND_RSV_BLOCK_NUM,
 		.page_per_block = 64,
 		.use_param_page_list = 0,
 	},
@@ -553,9 +553,10 @@ storage_parameter_t __store_para __attribute__ ((section(".store_param"))) = {
 storage_parameter_t __store_para __attribute__ ((section(".store_param"))) = {
 	.common					= {
 		.version			= 0x01,
-		.device_fip_container_size	= DEV_FIP_SIZE,
-		.device_fip_container_copies	= 4,
-		.ddr_fip_container_size		= DDR_FIP_SIZE,
+		.device_fip_container_size	= BOARD_DEVFIP_SIZE,
+		.device_fip_container_copies	= ((BOARD_BL2EX_BACKUPS << 16) |
+						BOARD_DEVFIP_BACKUPS),
+		.ddr_fip_container_size		= BOARD_DDRFIP_SIZE,
 	},
 	.nand					= {
 		.version			= 0x01,
@@ -569,7 +570,7 @@ storage_parameter_t __store_para __attribute__ ((section(".store_param"))) = {
 						  (0 << 13) |			  \
 						  (64 << 6) |			  \
 						  (8 << 0),
-		.reserved_area_blk_cnt		= 48,
+		.reserved_area_blk_cnt		= NAND_RSV_BLOCK_NUM,
 		.page_per_block			= 64,
 		.use_param_page_list		= 0,
 	},

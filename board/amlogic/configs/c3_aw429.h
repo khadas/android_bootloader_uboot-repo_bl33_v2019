@@ -141,14 +141,13 @@
 		"bootm ${loadaddr_kernel};"\
 		"\0"\
 	"recovery_from_flash="\
-		"run storage_param;"\
 		"setenv loadaddr ${loadaddr_kernel};"\
 		"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} "\
 		"recovery_part=${recovery_part} recovery_offset=${recovery_offset};"\
 		"if imgread dtb recovery ${dtb_mem_addr}; then "\
 			"else echo restore dtb; run common_dtb_load;"\
 		"fi;"\
-		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
+		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
 		"\0"\
 	"bcb_cmd="\
 		"get_valid_slot;"\

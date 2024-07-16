@@ -161,6 +161,7 @@
 		"if fatload ${fatload_dev} 0 ${loadaddr} recovery.img; then "\
 			"if fatload ${fatload_dev} 0 ${dtb_mem_addr} dtb.img; then echo ${fatload_dev} dtb.img loaded; fi;"\
 			"setenv bootargs ${bootargs} ${fs_type};"\
+			"run storage_param;"\
 			"bootm ${loadaddr};fi;"\
 		"\0"\
 	"recovery_from_udisk="\
@@ -179,7 +180,7 @@
 		"if imgread dtb recovery ${dtb_mem_addr}; then "\
 			"else echo restore dtb; run common_dtb_load;"\
 		"fi;"\
-		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
+		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
 		"\0"\
 	"bcb_cmd="\
 		"get_valid_slot;"\

@@ -21,4 +21,9 @@ config AML_REBOOT
        default y
        help
          support uboot reboot cmd
+
+config VBYONE_OUTPUT
+    bool "set t982 output is vbyone"
+    default n
+
 endif

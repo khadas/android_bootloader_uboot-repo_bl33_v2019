@@ -94,6 +94,18 @@
 #define INIT_DISPLAY	"run init_display;"
 #endif
 
+#ifdef CONFIG_VBYONE_OUTPUT
+#define CONFIG_EXTRA_OUTPUT_ENV_SETTINGS \
+	"panel_type=vbyone_2\0" \
+	"outputmode=2160p60hz\0" \
+	"model_name=UHD_1RG\0"
+#else
+#define CONFIG_EXTRA_OUTPUT_ENV_SETTINGS \
+	"panel_type=lvds_1\0" \
+	"outputmode=1080p60hz\0" \
+	"model_name=FHD2HDMI\0"
+#endif
+
 /* args/envs */
 #define CONFIG_SYS_MAXARGS  64
 #define CONFIG_EXTRA_ENV_SETTINGS \
@@ -103,16 +115,14 @@
 	"systemsuspend_switch=1\0"\
 	"ddr_resume=0\0"\
 	"otg_device=1\0" \
-        "panel_type=lvds_1\0" \
         "panel_name=null\0" \
         "lcd_ctrl=0x00000000\0" \
         "lcd_debug=0x00000000\0" \
-        "outputmode=1080p60hz\0" \
 	"bootup_display=on\0" \
 	"hdmimode=none\0" \
         "cvbsmode=576cvbs\0" \
         "vout_init=disable\0" \
-        "model_name=FHD2HDMI\0" \
+	CONFIG_EXTRA_OUTPUT_ENV_SETTINGS \
 	"connector0_type=LVDS-A\0" \
         "display_width=1920\0" \
         "display_height=1080\0" \

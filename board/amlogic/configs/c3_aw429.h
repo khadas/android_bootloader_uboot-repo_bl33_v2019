@@ -242,23 +242,34 @@
 #endif
 
 /* mtd advance mode layout board config */
+#if defined(BOARD_BOOT_LAYOUT_DISCRETE_BL2)
+#define BOARD_BL2EX_SIZE      0x24000
+#define BOARD_TPL_RSV_SIZE    0x80000
+#ifdef CONFIG_TEE_TYPE
+#define BOARD_DEVFIP_SIZE     (0x10f000 + BOARD_BL2EX_SIZE + BOARD_DDRFIP_SIZE + BOARD_TPL_RSV_SIZE)
+#else
+#define BOARD_DEVFIP_SIZE     (0x90000 + BOARD_BL2EX_SIZE + BOARD_DDRFIP_SIZE + BOARD_TPL_RSV_SIZE)
+#endif
+#else
 #ifdef CONFIG_TEE_TYPE
 	#if defined(CONFIG_BL33_SIZE_SMALL)
-		#define BOARD_DEVFIP_SIZE   0x105000		// BL33_SIZE is "s", size +64k
+		#define BOARD_DEVFIP_SIZE   0xff000		// BL33_SIZE is "s", size +64k
 	#elif defined(CONFIG_BL33_SIZE_MEDIUM)
-		#define BOARD_DEVFIP_SIZE   0x115000		// BL33_SIZE is "m", size +128k
+		#define BOARD_DEVFIP_SIZE   0x10f000		// BL33_SIZE is "m", size +128k
 	#else
-		#define BOARD_DEVFIP_SIZE	0xf5000			// BL33_SIZE default "xs"
+		#define BOARD_DEVFIP_SIZE	0xef000			// BL33_SIZE default "xs"
 	#endif
 #else
 	#if defined(CONFIG_BL33_SIZE_SMALL)
-		#define BOARD_DEVFIP_SIZE   0x86000		// BL33_SIZE is "s", size +64k
+		#define BOARD_DEVFIP_SIZE   0x80000		// BL33_SIZE is "s", size +64k
 	#elif defined(CONFIG_BL33_SIZE_MEDIUM)
-		#define BOARD_DEVFIP_SIZE   0x96000		// BL33_SIZE is "m", size +128k
+		#define BOARD_DEVFIP_SIZE   0x90000		// BL33_SIZE is "m", size +128k
 	#else
-		#define BOARD_DEVFIP_SIZE	0x76000		// BL33_SIZE default "xs"
+		#define BOARD_DEVFIP_SIZE	0x70000		// BL33_SIZE default "xs"
 	#endif
 #endif
+#endif
+
 
 #define BOARD_BL2_BACKUPS 4
 #define BOARD_BL2EX_BACKUPS	4

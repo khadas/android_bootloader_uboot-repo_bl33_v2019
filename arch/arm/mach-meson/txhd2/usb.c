@@ -165,18 +165,18 @@ static void usb_set_calibration_trim(uint32_t phy2_pll_base)
 
 		if (cali > 12)
 			cali = 12;
-		regval = readl(PLL_REG32_4);
+		regval = readl(phy2_pll_base + 0x10);
 		regval &= (~0xfff);
 
 		for (i = 0; i < cali; i++)
 			regval |= (1 << i);
 
-		writel(regval, PLL_REG32_4);
+		writel(regval, phy2_pll_base + 0x10);
 	} else {
-		regval = readl(PLL_REG32_4);
+		regval = readl(phy2_pll_base + 0x10);
 		regval &= (~0xfff);
 		regval |= 0x7f;
-		writel(regval, PLL_REG32_4);
+		writel(regval, phy2_pll_base + 0x10);
 	}
 	return;
 }
@@ -205,20 +205,24 @@ void set_usb_pll(uint32_t phy2_pll_base)
 	pll_val1 = 0x00000022;
 
 __retry:
-	writel(pll_val0, PLL_REG32_16);
-	writel(pll_val1, PLL_REG32_17);
+	writel(pll_val0, phy2_pll_base + 0x40);
+	writel(pll_val1, phy2_pll_base + 0x44);
 	usb_udelay(5);
-	writel(pll_val1 | (1 << USBPLL_RESET_BIT), PLL_REG32_17);
-	writel((pll_val0 | (1 << USBPLL_LK_RESET_BIT) | (1 << USBPLL_EN_BIT)), PLL_REG32_16);
+	writel(pll_val1 | (1 << USBPLL_RESET_BIT), phy2_pll_base + 0x44);
+	writel((pll_val0 | (1 << USBPLL_LK_RESET_BIT) | (1 << USBPLL_EN_BIT)),
+		phy2_pll_base + 0x40);
 	usb_udelay(50);
-	writel(pll_val1, PLL_REG32_17);
+	writel(pll_val1, phy2_pll_base + 0x44);
 	usb_udelay(50);
-	writel((pll_val0 | (1 << USBPLL_EN_BIT)), PLL_REG32_16);
+	writel((pll_val0 | (1 << USBPLL_EN_BIT)), phy2_pll_base + 0x40);
+
+	usb_udelay(200);
+	writel(0x7f, phy2_pll_base + 0xC);
 
 	// wait for 200us
 	usb_udelay(200);
 	//check lock bit
-	if (readl(PLL_REG32_16) >> 31)
+	if (readl(phy2_pll_base + 0x40) >> 31)
 		return;
 
 	retry--;

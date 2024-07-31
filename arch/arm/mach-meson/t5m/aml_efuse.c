@@ -53,6 +53,7 @@
 /* OTP_LIC block#3 ...*/
 #define FEAT_DISABLE_DTS_AUDIO                   (80)
 #define FEAT_DISABLE_DB_AUDIO                    (81)
+#define FEAT_ENABLE_VPU_OVER_SPEED               (95)
 #define FEAT_DISABLE_NBL2_SNOR                   (384+44)
 #define FEAT_DISABLE_NBL2_SNAND                  (384+45)
 #define FEAT_ENABLE_4BL2_SNOR                    (384+46)
@@ -127,4 +128,9 @@ int IS_FEAT_DB_AUDIO_ENABLE(void)
 int IS_FEAT_DTS_ENABLE(void)
 {
 	return !OTP_BIT_CHECK(FEAT_DISABLE_DTS_AUDIO);
+}
+
+int IS_FEAT_EN_VPU_OVER_SPEED(void)
+{
+	return OTP_BIT_CHECK(FEAT_ENABLE_VPU_OVER_SPEED);
 }

@@ -123,6 +123,7 @@
 		"run cmdline_keys;"\
 		"\0"\
 	"switch_bootmode="\
+		"get_rebootmode;"\
 		"echo reboot_mode : ${reboot_mode};"\
 		"if test ${reboot_mode} = factory_reset; then "\
 			"run recovery_from_flash;"\

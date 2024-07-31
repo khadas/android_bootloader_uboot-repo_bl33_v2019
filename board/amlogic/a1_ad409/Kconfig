@@ -16,4 +16,7 @@ config DTB_BIND_KERNEL
     bool "load dtb from boot part but not flash rsv"
     default n
 
+config AML_REBOOT
+	bool "reboot cmd"
+	default y
 endif

@@ -115,7 +115,7 @@
 	"if itest ${upgrade_step} == 3; then run storeargs; run update; fi;"\
 	"\0"\
 	"storeargs="\
-		"setenv bootargs ${initargs} otg_device=${otg_device};"\
+		"setenv bootargs ${initargs} otg_device=${otg_device} androidboot.serialno=ap222${cpu_id};"\
 		"\0"\
 	"bootcmd="\
 		"run storeboot_ramdisk;"\

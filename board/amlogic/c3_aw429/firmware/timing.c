@@ -11,9 +11,9 @@
 #define CPU_CLK                                 1920
 #define DSU_CLK                                 1200
 /* board vmin_value defines */
-#define VMIN_FF_VALUE                           760
-#define VMIN_TT_VALUE                           790
-#define VMIN_SS_VALUE                           820
+#define VMIN_FF_VALUE                           770
+#define VMIN_TT_VALUE                           820
+#define VMIN_SS_VALUE                           860
 /* board vddee_value defines */
 #define VDDEE_FF_VALUE                          0x8000a
 #define VDDEE_TT_VALUE                          0x4000e

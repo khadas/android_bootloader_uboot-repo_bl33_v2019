@@ -137,13 +137,11 @@
 		"fi;fi;fi;fi;fi;fi;"\
 		"\0" \
 	"storeboot="\
-		"run storage_param;"\
 		"run common_dtb_load;"\
 		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
 		"store read 0x01a80000 system 0 0x300000;bootm ${loadaddr_kernel};"\
 		"\0" \
 	"storeboot_ramdisk="\
-		"run storage_param;"\
 		"run common_dtb_load;"\
 		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
 		"store read 0x01a80000 system 0 0x300000;bootm ${loadaddr_kernel};"\
@@ -161,7 +159,6 @@
 		"if fatload ${fatload_dev} 0 ${loadaddr} recovery.img; then "\
 			"if fatload ${fatload_dev} 0 ${dtb_mem_addr} dtb.img; then echo ${fatload_dev} dtb.img loaded; fi;"\
 			"setenv bootargs ${bootargs} ${fs_type};"\
-			"run storage_param;"\
 			"bootm ${loadaddr};fi;"\
 		"\0"\
 	"recovery_from_udisk="\
@@ -173,14 +170,13 @@
 		"if mmcinfo; then run recovery_from_fat_dev; fi;"\
 		"\0"\
 	"recovery_from_flash="\
-		"run storage_param;"\
 		"setenv loadaddr ${loadaddr_kernel};"\
 		"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} "\
 		"recovery_part=${recovery_part} recovery_offset=${recovery_offset};"\
 		"if imgread dtb recovery ${dtb_mem_addr}; then "\
 			"else echo restore dtb; run common_dtb_load;"\
 		"fi;"\
-		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
+		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
 		"\0"\
 	"bcb_cmd="\
 		"get_valid_slot;"\

@@ -135,7 +135,6 @@
 		"fi;fi;fi;fi;fi;fi;"\
 		"\0" \
 	"storeboot="\
-		"run storage_param;"\
 		"run common_dtb_load;"\
 		"imgread kernel ${boot_part} ${loadaddr_kernel};"\
 		"bootm ${loadaddr_kernel};"\
@@ -147,12 +146,10 @@
 		"if imgread dtb recovery ${dtb_mem_addr}; then "\
 			"else echo restore dtb; run common_dtb_load;"\
 		"fi;"\
-		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
+		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
 		"\0"\
 	"bcb_cmd="\
 		"get_valid_slot;"\
-		"\0"\
-	"mtdbootparts=mtdbootparts=aml-nand:128k(bl2e),128k(bl2x),0k(ddrfip),512k(devfip)" \
 		"\0"\
 	"storage_param="\
 		"store param;"\

@@ -168,7 +168,6 @@
 		"\0" \
 	"storeboot="\
 		"run get_os_type;"\
-		"run storage_param;"\
 		"if test ${os_type} = rtos; then "\
 			"setenv loadaddr ${loadaddr_rtos};"\
 			"store read ${loadaddr} ${boot_part} 0 0x400000;"\
@@ -212,7 +211,6 @@
 		"if fatload ${fatload_dev} 0 ${loadaddr} recovery.img; then "\
 			"if fatload ${fatload_dev} 0 ${dtb_mem_addr} dtb.img; then echo ${fatload_dev} dtb.img loaded; fi;"\
 			"setenv bootargs ${bootargs} ${fs_type};"\
-			"run storage_param;"\
 			"bootm ${loadaddr};fi;"\
 		"\0"\
 	"recovery_from_udisk="\
@@ -231,7 +229,7 @@
 			"if test ${upgrade_step} = 3; then "\
 				"if ext4load mmc 1:2 ${dtb_mem_addr} /recovery/dtb.img; then echo cache dtb.img loaded; fi;"\
 				"if test ${vendor_boot_mode} = true; then "\
-					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
+					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
 				"else "\
 					"if ext4load mmc 1:2 ${loadaddr} /recovery/recovery.img; then echo cache recovery.img loaded; wipeisb; bootm ${loadaddr}; fi;"\
 				"fi;"\
@@ -240,19 +238,19 @@
 			"else echo restore dtb; run common_dtb_load;"\
 		"fi;"\
 			"fi;"\
-		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
+		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
 		"else "\
 			"if fdt addr ${dtb_mem_addr}; then else echo retry common dtb; run common_dtb_load; fi;"\
 			"if test ${partition_mode} = normal; then "\
 				"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} recovery_part=${boot_part} recovery_offset=${recovery_offset};"\
-				"if imgread kernel ${boot_part} ${loadaddr}; then run storage_param; bootm ${loadaddr}; fi;"\
+				"if imgread kernel ${boot_part} ${loadaddr}; then bootm ${loadaddr}; fi;"\
 			"else "\
 				"if test ${vendor_boot_mode} = true; then "\
 					"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} recovery_part=${boot_part} recovery_offset=${recovery_offset} androidboot.slot_suffix=${active_slot};"\
 					"if imgread kernel ${boot_part} ${loadaddr}; then bootm ${loadaddr}; fi;"\
 				"else "\
 					"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} recovery_part=${recovery_part} recovery_offset=${recovery_offset} androidboot.slot_suffix=${active_slot};"\
-					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then wipeisb; run storage_param; bootm ${loadaddr}; fi;"\
+					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then wipeisb; bootm ${loadaddr}; fi;"\
 				"fi;"\
 			"fi;"\
 		"fi;"\

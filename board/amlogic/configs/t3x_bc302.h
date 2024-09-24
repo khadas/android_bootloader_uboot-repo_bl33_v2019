@@ -139,6 +139,7 @@
 		"fb_addr=0x00300000\0" \
 		"fb_width=1920\0" \
 		"fb_height=1080\0" \
+		"vpu_overclock=0\0" \
 		"fb_switch_to_dmc1=1\0" \
 		"frac_rate_policy=1\0" \
 		"usb_burning=" CONFIG_USB_TOOL_ENTRY "\0" \
@@ -183,7 +184,7 @@
 		"get_bootloaderversion;" \
 		"run storeargs_base;"\
 		"setenv bootargs ${bootargs} powermode=${powermode} "\
-		"lcd0=${lcd0_attr} lcd_debug=${lcd_debug} "\
+		"lcd0=${lcd0_attr} lcd_debug=${lcd_debug} vpu_overclock=${vpu_overclock} "\
 		"connector0_type=${connector0_type} "\
 		"outputmode=${outputmode}; "\
 		"run cmdline_keys;"\

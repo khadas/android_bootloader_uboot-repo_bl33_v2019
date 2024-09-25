@@ -2586,8 +2586,39 @@ ddr_set_ps0_only_t __ddr_setting[] __attribute__ ((section(".ddr_param"))) = {
 		.cfg_ddr_training_delay_ps.ac_trace_delay[22] = 200 + AC_OFFSET,
 		.cfg_ddr_training_delay_ps.ac_trace_delay[24] = 160 + AC_OFFSET,
 		.cfg_ddr_training_delay_ps.ac_trace_delay[25] = 190 + AC_OFFSET,
-#endif
 
+		.cfg_ddr_training_delay_ps.ac_trace_delay[0] = 0x8c - 32,//140,0xdc
+		.cfg_ddr_training_delay_ps.ac_trace_delay[1] = 0xe1 - 32,//225,0xde
+		.cfg_ddr_training_delay_ps.ac_trace_delay[2] = 0x100 - 32,//256,0xe0
+		.cfg_ddr_training_delay_ps.ac_trace_delay[3] = 0xdc - 32,//220,0xe2
+		.cfg_ddr_training_delay_ps.ac_trace_delay[4] = 0x5a,//90,0xe4
+		.cfg_ddr_training_delay_ps.ac_trace_delay[5] = 0x100 - 32,//256,0xe6
+		.cfg_ddr_training_delay_ps.ac_trace_delay[6] = 0x100 - 32 - 20,//256,0xe8
+		.cfg_ddr_training_delay_ps.ac_trace_delay[7] = 0x6e - 32,//110,0xea
+		.cfg_ddr_training_delay_ps.ac_trace_delay[8] = 0x100,//256,0xec
+		.cfg_ddr_training_delay_ps.ac_trace_delay[9] = 0x6e,//110,0xee
+		.cfg_ddr_training_delay_ps.ac_trace_delay[10] = 0x100,//256,0xf0
+		.cfg_ddr_training_delay_ps.ac_trace_delay[11] = 0x8c,//140,0xf2
+		.cfg_ddr_training_delay_ps.ac_trace_delay[12] = 0x5a,//90,0xf4
+		.cfg_ddr_training_delay_ps.ac_trace_delay[13] = 0xc8,//200,0xf6
+		.cfg_ddr_training_delay_ps.ac_trace_delay[14] = 0xc8,//200,0xf8
+		.cfg_ddr_training_delay_ps.ac_trace_delay[15] = 0x100,//256,0xfa
+		.cfg_ddr_training_delay_ps.ac_trace_delay[16] = 0x100,//256,0xfc
+		.cfg_ddr_training_delay_ps.ac_trace_delay[17] = 0xb4,//180,0xfe
+		.cfg_ddr_training_delay_ps.ac_trace_delay[18] = 0xdc,//220,0x100
+		.cfg_ddr_training_delay_ps.ac_trace_delay[19] = 0x12c,//300,0x102
+		.cfg_ddr_training_delay_ps.ac_trace_delay[20] = 0xe6,//230,0x104
+		.cfg_ddr_training_delay_ps.ac_trace_delay[21] = 0x80,//128,0x106
+		.cfg_ddr_training_delay_ps.ac_trace_delay[22] = 0xc8,//200,0x108
+		.cfg_ddr_training_delay_ps.ac_trace_delay[23] = 0x100,//256,0x10a
+		.cfg_ddr_training_delay_ps.ac_trace_delay[24] = 0xa0 - 32,//160,0x10c
+		.cfg_ddr_training_delay_ps.ac_trace_delay[25] = 0xbe - 32,//190,0x10e
+		.cfg_ddr_training_delay_ps.ac_trace_delay[26] = 0x80 - 32,//128,0x110
+		.cfg_ddr_training_delay_ps.ac_trace_delay[27] = 0x80 - 32,//128,0x112
+		.cfg_ddr_training_delay_ps.ac_trace_delay[28] = 0x80,//128,0x114
+		.cfg_ddr_training_delay_ps.ac_trace_delay[29] = 0x80,//128,0x116
+
+#endif
 		.cfg_ddr_training_delay_ps.read_dq_delay_t[0] = 64,
 		.cfg_ddr_training_delay_ps.read_dq_delay_t[1] = 64,
 		.cfg_ddr_training_delay_ps.read_dq_delay_t[2] = 64,

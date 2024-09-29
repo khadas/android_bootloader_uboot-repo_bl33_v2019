@@ -14,10 +14,10 @@
  * REG_MDUMP_WATCHDOG_TCNT use WATCHDOG_TCNT (RESETCTRL_WATCHDOG_CNT)
  * REG_MDUMP_WATCHDOG_RST  use WATCHDOG_RST  (RESETCTRL_WATCHDOG_CLR)
  */
-#define REG_MDUMP_ISA_TIMERE        (volatile uint32_t *)((0x003b  << 2) + 0xfe010000)
-#define REG_MDUMP_WATCHDOG_CNTL     (volatile uint32_t *)((0x0040  << 2) + 0xfe002000)
-#define REG_MDUMP_WATCHDOG_TCNT     (volatile uint32_t *)((0x0042  << 2) + 0xfe002000)
-#define REG_MDUMP_WATCHDOG_RST      (volatile uint32_t *)((0x0043  << 2) + 0xfe002000)
+#define REG_MDUMP_ISA_TIMERE        (volatile uint32_t *)((0x0041  << 2) + 0xfe005800)
+#define REG_MDUMP_WATCHDOG_CNTL     (volatile uint32_t *)((0x0040  << 2) + 0xfe000000)
+#define REG_MDUMP_WATCHDOG_TCNT     (volatile uint32_t *)((0x0042  << 2) + 0xfe000000)
+#define REG_MDUMP_WATCHDOG_RST      (volatile uint32_t *)((0x0043  << 2) + 0xfe000000)
 
 /*
  * REG_MDUMP_CPUBOOT_STATUS  use SYSCTRL_STICKY_REG6
@@ -25,10 +25,10 @@
  * REG_MDUMP_COMPRESS_SIZE   use SYSCTRL_DEBUG_REG7 (P_AO_SEC_GP_CFG13)
  * REG_MDUMP_REBOOT_MODE     use AO_SEC_SD_CFG15
  */
-#define REG_MDUMP_CPUBOOT_STATUS    ((0x00b6  << 2) + 0xfe010000) /* boot status */
-#define REG_MDUMP_COMPRESS_BASE     ((0x0096  << 2) + 0xfe010000) /* ram compress size */
-#define REG_MDUMP_COMPRESS_SIZE     ((0x0097  << 2) + 0xfe010000) /* ram compress start addrs */
-#define REG_MDUMP_REBOOT_MODE       ((0x00df  << 2) + 0xfe010000) /* reboot mode */
+#define REG_MDUMP_CPUBOOT_STATUS    ((0x00b6  << 2) + 0xfe005800) /* boot status */
+#define REG_MDUMP_COMPRESS_BASE     ((0x0096  << 2) + 0xfe005800) /* ram compress size */
+#define REG_MDUMP_COMPRESS_SIZE     ((0x0097  << 2) + 0xfe005800) /* ram compress start addrs */
+#define REG_MDUMP_REBOOT_MODE       ((0x00c2  << 2) + 0xfe005800) /* reboot mode */
 
 /*
  * REG_MDUMP_SERIAL_PINMUX   use P_AO_RTI_PINMUX_REG0(PADCTRL_PIN_MUX_REG0)
@@ -37,7 +37,7 @@
  */
 #define REG_MDUMP_SERIAL_PINMUX     ((0x0000  << 2) + 0xfe000400)
 #define REG_MDUMP_TIMEBASE_CNTL     ((0x0016  << 2) + 0xfe000800)
-#define REG_MDUMP_UART_WFIFO        ((0x0000  << 2) + 0xfe07a000)
+#define REG_MDUMP_UART_WFIFO        ((0x0000  << 2) + 0xfe002000)
 
 /*
  * proting from cmd/amlogic/cmd_rsvmem.c, do_rsvmem_dump.
@@ -51,8 +51,9 @@
  *     #define REG_RSVMEM_BL31_START  SYSCTRL_SEC_STATUS_REG17
  * #endif
  */
-#define REG_MDUMP_RSVMEM_SIZE       ((0x00cf  << 2) + 0xfe010000)
-#define REG_MDUMP_RSVMEM_BL32_START ((0x00d0  << 2) + 0xfe010000)
-#define REG_MDUMP_RSVMEM_BL31_START ((0x00d1  << 2) + 0xfe010000)
+// a1 have no bl31/bl32. Disable the config, bl33z will skip bl31/bl31 area.
+//#define REG_MDUMP_RSVMEM_SIZE       ((0x00cf  << 2) + 0xfe010000)
+//#define REG_MDUMP_RSVMEM_BL32_START ((0x00d0  << 2) + 0xfe010000)
+//#define REG_MDUMP_RSVMEM_BL31_START ((0x00d1  << 2) + 0xfe010000)
 
 #endif /* __AML_REG_H__ */

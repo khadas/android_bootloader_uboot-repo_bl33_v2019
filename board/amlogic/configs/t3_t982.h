@@ -171,7 +171,7 @@
 		"get_bootloaderversion;" \
 		"run storeargs_base;"\
 		"setenv bootargs ${bootargs} powermode=${powermode} "\
-		"panel_name=${panel_name} "\
+		"panel_name=${panel_name} panel_type=${panel_type} "\
 		"lcd_ctrl=${lcd_ctrl} lcd_debug=${lcd_debug} "\
 		"outputmode=${outputmode} outputmode2=${outputmode2} "\
 		"vout=${outputmode},enable vout2=${outputmode2},enable "\

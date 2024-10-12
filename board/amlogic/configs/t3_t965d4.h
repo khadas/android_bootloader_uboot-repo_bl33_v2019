@@ -147,7 +147,7 @@
 		"get_bootloaderversion;" \
 		"run storeargs_base;"\
 		"setenv bootargs ${bootargs} powermode=${powermode} "\
-		"lcd_ctrl=${lcd_ctrl} lcd_debug=${lcd_debug} "\
+		"lcd_ctrl=${lcd_ctrl} lcd_debug=${lcd_debug} panel_type=${panel_type} "\
 		"outputmode=${outputmode} connector0_type=${connector0_type};"\
 		"run cmdline_keys;"\
 		"\0"\

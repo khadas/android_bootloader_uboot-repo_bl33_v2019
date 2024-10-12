@@ -194,6 +194,7 @@
 #define DDR_RFC_TYPE_LPDDR4_4Gbx1                               11
 #define DDR_RFC_TYPE_LPDDR4_6Gbx1                               12
 #define DDR_RFC_TYPE_LPDDR4_8Gbx1                               13
+#define DDR_RFC_TYPE_LPDDR4_16Gbx1                              14
 
 #define DDR_ENABLE_FINE_TUNE_FLAG_AC_DELAY                              BIT(0)
 #define DDR_ENABLE_FINE_TUNE_FLAG_WRITE_DQS                             BIT(1)
@@ -258,9 +259,6 @@
 #define DDR_BIST_PATTERN_WALK_1                                 1
 #define DDR_BIST_PATTERN_WALK_RANDOM                    2
 #define DDR_BIST_PATTERN_WALK_PRE                               3
-
-#define DDR_RFC_TYPE_LPDDR4_6Gbx1                               12
-#define DDR_RFC_TYPE_LPDDR4_8Gbx1                               13
 
 #define         CONFIG_BOARD_ID_DISABLE         0
 #define         CONFIG_BOARD_ID_MASK            0xFF

@@ -92,7 +92,7 @@
 	"ddr_resume=0\0"\
 	"otg_device=1\0" \
         "panel_type=lvds_1\0" \
-        "lcd_ctrl=0x00000000\0" \
+        "lcd0_attr=0x00000000,lvds_1\0" \
         "lcd_debug=0x00000000\0" \
         "outputmode=1080p60hz\0" \
 	"hdmimode=none\0" \
@@ -147,7 +147,7 @@
 		"get_bootloaderversion;" \
 		"run storeargs_base;"\
 		"setenv bootargs ${bootargs} powermode=${powermode} "\
-		"lcd_ctrl=${lcd_ctrl} lcd_debug=${lcd_debug} panel_type=${panel_type} "\
+		"lcd0=${lcd0_attr} lcd_debug=${lcd_debug} "\
 		"outputmode=${outputmode} connector0_type=${connector0_type};"\
 		"run cmdline_keys;"\
 		"\0"\

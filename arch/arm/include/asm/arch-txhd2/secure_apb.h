@@ -10,7 +10,7 @@
 // DO NOT EDIT!!!!!
 // ----------------------------------------------------------------------
 //
-#include <asm/arch/register.h>
+#include "register.h"
 #ifdef SECURE_APB_H
 #else
 #define SECURE_APB_H

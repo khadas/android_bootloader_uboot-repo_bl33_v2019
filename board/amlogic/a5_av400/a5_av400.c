@@ -316,6 +316,11 @@ static struct mtd_partition normal_partition_info[] = {
 	 .size = 0,
 	  },
 	{
+	 .name = "misc",
+	 .offset = 0,
+	 .size = 2 * SZ_1M,
+	  },
+	{
 	 .name = "logo",
 	 .offset = 0,
 	 .size = 2 * SZ_1M,
@@ -323,17 +328,17 @@ static struct mtd_partition normal_partition_info[] = {
 	{
 	 .name = "recovery",
 	 .offset = 0,
-	 .size = 16 * SZ_1M,
+	 .size = 20 * SZ_1M,
 	  },
 	{
 	 .name = "boot",
 	 .offset = 0,
-	 .size = 16 * SZ_1M,
+	 .size = 32 * SZ_1M,
 	  },
 	{
 	 .name = "system",
 	 .offset = 0,
-	 .size = 64 * SZ_1M,
+	 .size = 128 * SZ_1M,
 	  },
 /* last partition get the rest capacity */
 	{
@@ -368,6 +373,11 @@ static const struct mtd_partition spinand_partitions[] = {
 	 .name = "recovery",
 	 .offset = 0,
 	 .size = 16 * SZ_1M,
+	  },
+	{
+	 .name = "misc",
+	 .offset = 0,
+	 .size = 8 * SZ_1M,
 	  },
 	{
 	 .name = "boot",

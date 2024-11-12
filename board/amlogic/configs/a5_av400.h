@@ -132,10 +132,10 @@
 		"\0" \
 	"storeboot="\
 		"run get_os_type;"\
-		"run storage_param;"\
 		"if test ${os_type} = rtos; then "\
 			"setenv loadaddr ${loadaddr_rtos};"\
 			"store read ${loadaddr} ${boot_part} 0 0x400000;"\
+			"run storage_param;"\
 			"bootm ${loadaddr};"\
 		"else if test ${os_type} = kernel; then "\
 			"get_system_as_root_mode;"\
@@ -152,7 +152,7 @@
 			"fi;"\
 			"if fdt addr ${dtb_mem_addr}; then else echo retry common dtb; run common_dtb_load; fi;"\
 			"setenv loadaddr ${loadaddr_kernel};"\
-			"if imgread kernel ${boot_part} ${loadaddr}; then bootm ${loadaddr}; fi;"\
+			"if imgread kernel ${boot_part} ${loadaddr}; then run storage_param; bootm ${loadaddr}; fi;"\
 		"else echo wrong OS format ${os_type}; fi;fi;"\
 		"echo try upgrade as booting failure; run update;"\
 		"\0" \
@@ -187,28 +187,28 @@
 			"if test ${upgrade_step} = 3; then "\
 				"if ext4load mmc 1:2 ${dtb_mem_addr} /recovery/dtb.img; then echo cache dtb.img loaded; fi;"\
 				"if test ${vendor_boot_mode} = true; then "\
-					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
+					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
 				"else "\
-					"if ext4load mmc 1:2 ${loadaddr} /recovery/recovery.img; then echo cache recovery.img loaded; bootm ${loadaddr}; fi;"\
+					"if ext4load mmc 1:2 ${loadaddr} /recovery/recovery.img; then echo cache recovery.img loaded; run storage_param; bootm ${loadaddr}; fi;"\
 				"fi;"\
 			"else "\
 		"if imgread dtb recovery ${dtb_mem_addr}; then "\
 			"else echo restore dtb; run common_dtb_load;"\
 		"fi;"\
 			"fi;"\
-		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
+		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
 		"else "\
 			"if fdt addr ${dtb_mem_addr}; then else echo retry common dtb; run common_dtb_load; fi;"\
 			"if test ${partition_mode} = normal; then "\
 				"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} recovery_part=${boot_part} recovery_offset=${recovery_offset};"\
-				"if imgread kernel ${boot_part} ${loadaddr}; then bootm ${loadaddr}; fi;"\
+				"if imgread kernel ${boot_part} ${loadaddr}; then run storage_param;  bootm ${loadaddr}; fi;"\
 			"else "\
 				"if test ${vendor_boot_mode} = true; then "\
 					"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} recovery_part=${boot_part} recovery_offset=${recovery_offset} androidboot.slot_suffix=${active_slot};"\
-					"if imgread kernel ${boot_part} ${loadaddr}; then bootm ${loadaddr}; fi;"\
+					"if imgread kernel ${boot_part} ${loadaddr}; then run storage_param; bootm ${loadaddr}; fi;"\
 				"else "\
 					"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} recovery_part=${recovery_part} recovery_offset=${recovery_offset} androidboot.slot_suffix=${active_slot};"\
-					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then bootm ${loadaddr}; fi;"\
+					"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; then run storage_param; bootm ${loadaddr}; fi;"\
 				"fi;"\
 			"fi;"\
 		"fi;"\

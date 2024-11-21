@@ -81,4 +81,6 @@ like the AES key not ready when secure boot enabled for the first time.
 
 #define CONFIG_SKIP_UPDATE_MMUMAP
 
+#define CONFIG_AVB2_KPUB_FROM_FIP 1
+
 #endif /* _CPU_H */

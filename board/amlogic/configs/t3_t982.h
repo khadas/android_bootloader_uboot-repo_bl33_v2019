@@ -102,6 +102,13 @@
 	"model_name=FHD2HDMI\0"
 #endif
 
+#ifdef CONFIG_ENABLE_HIBERNATION
+#define HIBERNATION_COMMANDS \
+	"resumewait "
+#else
+#define HIBERNATION_COMMANDS ""
+#endif
+
 /* args/envs */
 #define CONFIG_SYS_MAXARGS  64
 #define CONFIG_EXTRA_ENV_SETTINGS \
@@ -157,6 +164,7 @@
         "initargs="\
 		"init=/init " CONFIG_KNL_LOG_LEVEL "console=ttyS0,115200 "\
 			"no_console_suspend earlycon=aml-uart,0xfe07a000 scramble_reg=0xfe02e030 "\
+			HIBERNATION_COMMANDS \
 			"ramoops.pstore_en=1 ramoops.record_size=0x8000 ramoops.console_size=0x4000 loop.max_part=4 "\
 			"scsi_mod.scan=async xhci_hcd.quirks=0x800000 " KERNL_LOGLEVEL \
             "\0"\

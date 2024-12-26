@@ -321,9 +321,9 @@
 			status = "disabled";
 		};
 
-		spicc1: spi@fe052000 {
+		spicc1: spi@fe050100 {
 			compatible = "amlogic,meson-a4-spicc";
-			reg = <0x0 0xfe051000 0x0 0x38>;
+			reg = <0x0 0xfe050100 0x0 0x38>;
 			#address-cells = <1>;
 			#size-cells = <0>;
 			status = "disabled";

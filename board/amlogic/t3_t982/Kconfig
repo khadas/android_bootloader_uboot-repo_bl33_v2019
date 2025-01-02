@@ -30,4 +30,11 @@ config ENABLE_HIBERNATION
     bool "enable hibernation feature"
     default n
 
+config T3_BSP_SMP
+    bool "bsp enable t3 smp feature"
+    default n
+
+config T3_BSP_USER_PARTITION_DISABLE
+    bool "bsp enable t3 user partition disable"
+    default n
 endif

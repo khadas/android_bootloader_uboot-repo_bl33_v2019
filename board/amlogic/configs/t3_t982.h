@@ -85,9 +85,13 @@
 
 #define OSD_CMD	"osd open;osd clear;run load_bmp_logo;bmp scale; "
 #ifdef CONFIG_ARMV8_MULTIENTRY
-#define ENABLE_SMP	"display_on_smp=0\0"
+	#ifdef CONFIG_T3_BSP_SMP
+		#define ENABLE_SMP "display_on_smp=1\0"
+	#else
+		#define ENABLE_SMP "display_on_smp=0\0"
+	#endif
 #else
-#define ENABLE_SMP	"display_on_smp=0\0"
+	#define ENABLE_SMP "display_on_smp=0\0"
 #endif
 
 #ifdef CONFIG_VBYONE_OUTPUT

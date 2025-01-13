@@ -211,6 +211,7 @@ storage_parameter_t __store_para __attribute__ ((section(".store_param"))) = {
 		.device_fip_container_copies = ((BOARD_BL2EX_BACKUPS << 16) |
 						BOARD_DEVFIP_BACKUPS),
 		.ddr_fip_container_size = BOARD_DDRFIP_SIZE,
+		.rtos_finish            = BL2_WAIT_RTOS_END,
 	},
 	.nand				= {
 		.version = 0x02,
@@ -235,6 +236,7 @@ storage_parameter_t __store_para __attribute__ ((section(".store_param"))) = {
 		.device_fip_container_copies	= ((BOARD_BL2EX_BACKUPS << 16) |
 						BOARD_DEVFIP_BACKUPS),
 		.ddr_fip_container_size		= BOARD_DDRFIP_SIZE,
+		.rtos_finish            = BL2_WAIT_RTOS_END,
 	},
 	.nand					= {
 		.version			= 0x01,

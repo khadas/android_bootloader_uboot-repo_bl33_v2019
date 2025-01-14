@@ -101,7 +101,7 @@
 	"fatload_dev=usb\0"\
 	"fs_type=""rootfstype=ramfs""\0"\
 	"initargs="\
-	"init=/init " CONFIG_KNL_LOG_LEVEL "console=ttyS0,921600 no_console_suspend "\
+	"init=/init console=ttyS0,921600 no_console_suspend ramoops_io_en=1 ramoops_io_dump=1 loglevel=9 "\
 	"earlycon=aml_uart,0xfe07a000 "\
 	"\0"\
 	"upgrade_check="\
@@ -165,7 +165,8 @@
 		"run switch_bootmode;"
  */
 #define CONFIG_PREBOOT  \
-			"run storeargs;"
+			"run storeargs;"\
+			"run switch_bootmode;"
 
 /* #define CONFIG_ENV_IS_NOWHERE  1 */
 #define CONFIG_ENV_SIZE   (64 * 1024)

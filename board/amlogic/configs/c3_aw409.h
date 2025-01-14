@@ -164,7 +164,8 @@
 		"run switch_bootmode;"
  */
 #define CONFIG_PREBOOT  \
-			"run storeargs;"
+			"run storeargs;" \
+			"run switch_bootmode;"
 
 /* #define CONFIG_ENV_IS_NOWHERE  1 */
 #define CONFIG_ENV_SIZE   (64 * 1024)

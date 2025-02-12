@@ -223,7 +223,10 @@
 		"else "\
 			"if fdt addr ${dtb_mem_addr}; then else echo retry common dtb; run common_dtb_load; fi;"\
 			"if test ${partition_mode} = normal; then "\
-				"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} recovery_part=${boot_part} recovery_offset=${recovery_offset};"\
+				"setenv bootargs ${bootargs} ${fs_type} aml_dt=${aml_dt} "\
+					"recovery_part=${boot_part} "\
+					"recovery_offset=${recovery_offset} "\
+					"androidboot.slot_suffix=${active_slot};"\
 				"if imgread kernel ${boot_part} ${loadaddr}; then bootm ${loadaddr}; fi;"\
 			"else "\
 				"if test ${vendor_boot_mode} = true; then "\

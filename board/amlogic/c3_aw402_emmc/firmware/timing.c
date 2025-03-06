@@ -156,7 +156,9 @@ bl2_reg_t __bl2_reg[] __attribute__ ((section(".generic_param"))) = {
 	{0, 0, 0xffffffff, 0, 0x1, 0},    //flag: 1=disable bl32 0=enable bl32
 	/* value is bl22 size */
 	/* bit0 in flag, 1: enable bl22, 0: disable bl22 */
-	{ 0, 0x6000 + 0x260, 0xffffffff, 0, 1, 0 },
+	/* bit1 in flag, 1: support AB boot, 0: no AB */
+	/* bit2 in flag, 1: support Recovery boot, 0: no Recovery */
+	{ 0, 0x6000 + 0x260, 0xffffffff, 0, BL2_CONFIG, 0 },
 };
 
 /* gpio/pinmux/pwm init */

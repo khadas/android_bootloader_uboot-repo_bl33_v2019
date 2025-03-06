@@ -277,6 +277,17 @@
 #define BOARD_SNOR_DDR_PARAM_SIZE	4096
 #define BL2_WAIT_RTOS_END			0
 
+/* acs __bl2_reg flag for enable bl22, support a/b
+ * BIT(0) 1: enable BL22
+ * BIT(1) 1: support A/B partition
+ *		  0: support recovery
+ */
+#ifndef CONFIG_AB_BOOT
+#define BL2_CONFIG (BIT(0))
+#else
+#define BL2_CONFIG (BIT(1) | BIT(0))
+#endif
+
 #define BOARD_NAND_RSV_CONFIG
 #ifdef BOARD_NAND_RSV_CONFIG
 #define	NAND_RSV_BLOCK_NUM	24

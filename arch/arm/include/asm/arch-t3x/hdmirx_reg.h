@@ -286,6 +286,8 @@
 #define TOP_EDID_PORT2_ADDR_E			0x13ff
 #define TOP_EDID_PORT3_ADDR_S			0x1400
 #define TOP_EDID_PORT3_ADDR_E			0x15ff
+#define TOP_EDID_PORT4_ADDR_S			0x1600
+#define TOP_EDID_PORT4_ADDR_E			0x17ff
 
 /* clk cntrl */
 #define RX_CLK_CTRL			(0x4A << 2)

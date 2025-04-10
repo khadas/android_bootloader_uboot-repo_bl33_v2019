@@ -133,7 +133,7 @@ unsigned int hdmirx_rd_top(unsigned long addr)
 
 	dev_offset = TOP_BASE_OFFSET;
 	if (addr >= TOP_EDID_ADDR_S &&
-		addr <= TOP_EDID_PORT3_ADDR_E) {
+		addr <= TOP_EDID_PORT4_ADDR_E) {
 		data = rx_rd_reg_b(dev_offset + addr);
 	} else {
 		data = rx_rd_reg(dev_offset + (addr << 2));
@@ -153,7 +153,7 @@ void hdmirx_wr_top(unsigned long addr, unsigned long data)
 
 	dev_offset = TOP_BASE_OFFSET;
 	if (addr >= TOP_EDID_ADDR_S &&
-		addr <= TOP_EDID_PORT3_ADDR_E) {
+		addr <= TOP_EDID_PORT4_ADDR_E) {
 		rx_wr_reg_b(dev_offset + addr, (unsigned char)data);
 	} else {
 		rx_wr_reg(dev_offset + (addr << 2), data);
@@ -338,6 +338,14 @@ void rx_edid_fill_to_register(unsigned char *pedid,
 		hdmirx_wr_top(TOP_EDID_PORT3_ADDR_S + 0x100 + i,
 			pedid[i]);
 	}
+	for (i = 0; i <= 255; i++) {
+		/* fill first edid buffer */
+		hdmirx_wr_top(TOP_EDID_PORT4_ADDR_S + i,
+			pedid[i]);
+		/* fill second edid buffer */
+		hdmirx_wr_top(TOP_EDID_PORT4_ADDR_S + 0x100 + i,
+			pedid[i]);
+	}
 	/* calculate 4 port check sum */
 	if (brepeat) {
 		for (i = 0; i < E_PORT_NUM; i++) {
@@ -370,17 +378,20 @@ void rx_edid_update_overlay(unsigned int phy_addr_offset,
 	hdmirx_wr_top(tmp_addr, pphy_addr[E_PORT0] >> 8);
 	hdmirx_wr_top(tmp_addr + 0x200, pphy_addr[E_PORT1] >> 8);
 	hdmirx_wr_top(tmp_addr + 0x400, pphy_addr[E_PORT2] >> 8);
+	hdmirx_wr_top(tmp_addr + 0x600, pphy_addr[E_PORT3] >> 8);
 	/* physical address byte 0 */
 	tmp_addr = TOP_EDID_ADDR_S + phy_addr_offset;
 	hdmirx_wr_top(tmp_addr, pphy_addr[E_PORT0] & 0xff);
 	hdmirx_wr_top(tmp_addr + 0x200, pphy_addr[E_PORT1] & 0xff);
 	hdmirx_wr_top(tmp_addr + 0x400, pphy_addr[E_PORT2] & 0xff);
+	hdmirx_wr_top(tmp_addr + 0x600, pphy_addr[E_PORT3] & 0xff);
 
 	/* checksum */
 	tmp_addr = TOP_EDID_ADDR_S + 0xff;
 	hdmirx_wr_top(tmp_addr, pchecksum[E_PORT0]);
 	hdmirx_wr_top(tmp_addr + 0x200, pchecksum[E_PORT1]);
 	hdmirx_wr_top(tmp_addr + 0x400, pchecksum[E_PORT2]);
+	hdmirx_wr_top(tmp_addr + 0x600, pchecksum[E_PORT3]);
 
 	/* for (i = 0; i < E_PORT_NUM; i++) { */
 		/* printf(">port %d,addr 0x%x,checksum 0x%x\n", */
@@ -465,7 +476,8 @@ static int rx_top_init(void)
 	data32  = 0;
 	data32 |= (1 << 1);// [1:0]  sel
 	hdmirx_wr_top(TOP_PHYIF_CNTL0, data32);
-	data32 |= (0xf	<< 13); /* bit[16:13] */
+	data32  = 0;
+	data32 |= (0xf	<< 12); /* bit[15:12] */
 	data32 |= 0	<< 11;
 	data32 |= 0	<< 10;
 	data32 |= 0	<< 9;
@@ -638,10 +650,9 @@ void rx_clk_init(void)
 /* pinmux SCL/SDA/HPD/PWR5V of all port */
 void rx_set_pinmux(void)
 {
-	unsigned int mux = readl(PADCTRL_PIN_MUX_REGJ);
 
 	writel(0x11111111, PADCTRL_PIN_MUX_REGI);
-	writel((mux & 0xFFFF0000) | 0x1111, PADCTRL_PIN_MUX_REGJ);
+	writel(0x11111111, PADCTRL_PIN_MUX_REGJ);
 	printf("set pinmux A:0x%x\n", readl(PADCTRL_PIN_MUX_REGI));
 	printf("set pinmux B:0x%x\n", readl(PADCTRL_PIN_MUX_REGJ));
 }

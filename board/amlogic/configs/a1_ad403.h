@@ -61,7 +61,7 @@
 	"loadaddr=0x00020000\0"\
 	"os_ident_addr=0x00500000\0"\
 	"loadaddr_rtos=0x00080000\0"\
-	"loadaddr_kernel=0x00020000\0"\
+	"loadaddr_kernel=0x1080000\0"\
 	"otg_device=1\0" \
 	"panel_type=lcd_1\0" \
 	"outputmode=1080p60hz\0" \
@@ -177,7 +177,7 @@
 		"setenv loadaddr ${loadaddr_kernel};"\
 		"setenv bootargs ${bootargs} aml_dt=${aml_dt} "\
 		"recovery_part={recovery_part} recovery_offset={recovery_offset};"\
-		"if imgread dtb recovery ${dtb_mem_addr}; then "\
+		"if imgread dtb recovery ${dtb_mem_addr}; then fdt addr ${dtb_mem_addr};"\
 			"else echo restore dtb; run common_dtb_load;"\
 		"fi;"\
 		"if imgread kernel ${recovery_part} ${loadaddr} ${recovery_offset}; "\

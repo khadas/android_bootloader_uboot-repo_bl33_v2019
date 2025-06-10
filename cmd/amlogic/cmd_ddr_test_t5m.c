@@ -7692,7 +7692,8 @@ int do_read_s5_ddr_training_data(char log_level, ddr_set_ps0_only_t *ddr_set_t_p
 
 	for (loop = 0; loop < loop_max; loop += 4)
 		wr_reg(((uint64_t)(ddr_set_t_p) + loop),
-		       rd_reg((p_ddr_base->ddr_dmc_sticky0) + loop));
+		       rd_reg((((p_ddr_base->ddr_dmc_sticky0) & 0x1fff) |
+				(dmc_base_add & 0xffff7000)) + loop));
 	loop_max = sizeof(board_SI_setting_ps_t);
 	printf_log(log_level, "\nsizeof(board_SI_setting_ps_t)=0x%8x\n", loop_max);
 	//for (loop = 0; loop < loop_max; loop += 4)
@@ -7732,7 +7733,8 @@ int do_ddr_display_s5_ddr_information(cmd_tbl_t *cmdtp, int flag, int argc, char
 
 		for (count = 0; count < ((p_ddr_base->ddr_pctl_timing_end_address) -
 					 (p_ddr_base->ddr_pctl_timing_base_address));) {
-			reg_add_offset = ((p_ddr_base->ddr_pctl_timing_base_address) + (count));
+			reg_add_offset = ((((p_ddr_base->ddr_pctl_timing_base_address) & 0x1fff) |
+				(dmc_base_add & 0xffff7000)) + (count));
 			printf("\n reg_add_offset: %8x %8x %8x ", reg_add_offset,
 			       readl(reg_add_offset), reg_add_offset);
 			count = count + 4;
@@ -7747,8 +7749,10 @@ int do_ddr_display_s5_ddr_information(cmd_tbl_t *cmdtp, int flag, int argc, char
 			loop_max = 64 << 2; //sizeof(ddr_set_t);
 			for (count = 0; count < loop_max; count += 4)
 				printf("\n reg_add_offset: %8x %8x %8x", count,
-				       rd_reg((uint64_t)((p_ddr_base->ddr_dmc_sticky0)) + count),
-				       (((p_ddr_base->ddr_dmc_sticky0)) + count));
+				       rd_reg((uint64_t)((((p_ddr_base->ddr_dmc_sticky0) & 0x1fff) |
+				(dmc_base_add & 0xffff7000)) + count)),
+				       ((((p_ddr_base->ddr_dmc_sticky0) & 0x1fff) |
+				(dmc_base_add & 0xffff7000)) + count));
 		}
 
 		{

@@ -1702,6 +1702,12 @@ uint32_t __bl2_ddr_reg_data[] __attribute__ ((section(".ddr_2acs_data"))) = {
 //	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_para[9], (1 << 7) | 16),
 //	DDR_TIMMING_TUNE_TIMMING1_F(cfg_board_SI_setting_ps.DRAMFreq, 1512),
 
+	DDR_TIMMING_TUNE_START(DDR_ID_FROM_EFUSE, 0, 11),
+	//ch0 16bit ddr4,1GB;
+	//cfg_board_common_setting.dram_rank_config = CONFIG_DDR0_16BIT_CH0,
+	DDR_TIMMING_TUNE_TIMMING0_F(cfg_board_common_setting.dram_rank_config,
+		CONFIG_DDR0_16BIT_CH0),
+
 	DDR_TIMMING_TUNE_START(DDR_ID_FROM_EFUSE, 0, 7),
 	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_para[0], (0 << 7) | 2),
 	DDR_TIMMING_TUNE_TIMMING0_F(cfg_ddr_training_delay_ps.reserve_para[1], (1 << 7) | 4),

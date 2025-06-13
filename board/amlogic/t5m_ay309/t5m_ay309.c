@@ -37,7 +37,7 @@
 #include <amlogic/aml_mtd.h>
 #include <asm/arch/stick_mem.h>
 #include <amlogic/board.h>
-
+#include <amlogic/aml_efuse.h>
 #ifdef CONFIG_AML_VPU
 #include <amlogic/media/vpu/vpu.h>
 #endif
@@ -377,7 +377,7 @@ int checkhw(char * name)
 {
 	char loc_name[64] = {0};
 	unsigned long ddr_size = 0;
-	int i;
+	int i, vpu_ultra_clk = 0;
 	cpu_id_t cpu_id = get_cpu_id();
 
 	for (i = 0; i < CONFIG_NR_DRAM_BANKS; i++)
@@ -387,18 +387,30 @@ int checkhw(char * name)
 	ddr_size += CONFIG_SYS_MEM_TOP_HIDE;
 #endif
 
+	vpu_ultra_clk = IS_FEAT_EN_VPU_ULTRA_SPEED();
+	if (vpu_ultra_clk)
+		printf("vpu_ultra_clk is discovered\n");
+
 	switch (ddr_size) {
 	case 0x80000000:
-		if (cpu_id.chip_rev == 0xA)
+		if (cpu_id.chip_rev == 0xA) {
 			strcpy(loc_name, "t5m-reva_t963d4_ay309-2g\0");
-		else if (cpu_id.chip_rev == 0xB)
-			strcpy(loc_name, "t5m_t963d4_ay309-2g\0");
+		} else if (cpu_id.chip_rev == 0xB) {
+			if (vpu_ultra_clk)
+				strcpy(loc_name, "t5m_t963d4_ay309fr165-2g\0");
+			else
+				strcpy(loc_name, "t5m_t963d4_ay309-2g\0");
+		}
 		break;
 	case 0xc0000000:
-		if (cpu_id.chip_rev == 0xA)
+		if (cpu_id.chip_rev == 0xA) {
 			strcpy(loc_name, "t5m-reva_t963d4_ay309-3g\0");
-		else if (cpu_id.chip_rev == 0xB)
-			strcpy(loc_name, "t5m_t963d4_ay309-3g\0");
+		} else if (cpu_id.chip_rev == 0xB) {
+			if (vpu_ultra_clk)
+				strcpy(loc_name, "t5m_t963d4_ay309fr165-3g\0");
+			else
+				strcpy(loc_name, "t5m_t963d4_ay309-3g\0");
+		}
 		break;
 	default:
 		strcpy(loc_name, "t5m_t963d4_unsupport");

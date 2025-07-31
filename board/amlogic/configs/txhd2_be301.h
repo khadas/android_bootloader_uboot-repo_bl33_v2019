@@ -57,6 +57,12 @@
 
 #define CONFIG_AML_WATERMARK 1
 
+/* AVB */
+#define CONFIG_AML_AVB2_ANTIROLLBACK
+#define CONFIG_AVB_VERIFY 1
+#define CONFIG_SUPPORT_EMMC_RPMB 1
+#define CONFIG_AML_DEV_ID 1
+
 /* Bootloader Control Block function
    That is used for recovery and the bootloader to talk to each other
   */

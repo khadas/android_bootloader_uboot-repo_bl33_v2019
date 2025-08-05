@@ -105,6 +105,7 @@ static ulong meson_pll_get_rate(struct clk *clk, unsigned long id)
 		pm = &meson_gp0_pll_parm[0];
 		pn = &meson_gp0_pll_parm[1];
 		pod = &meson_gp0_pll_parm[2];
+		parent_rate_mhz = parent_rate_mhz >> 1;//gp0 div 0p5 en
 		break;
 	default:
 		return -ENOENT;

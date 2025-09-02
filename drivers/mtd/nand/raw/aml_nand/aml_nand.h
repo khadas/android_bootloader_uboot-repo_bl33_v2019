@@ -561,6 +561,7 @@ int m3_nand_boot_write_page(struct mtd_info *mtd, struct nand_chip *chip,
 	int oob_required, int page, int raw);
 
 int aml_get_samsung_fbbt_flag(void);
+int aml_get_gigadevice_fbbt_flag(void);
 int aml_nand_get_fbb_issue(void);
 
 void aml_nand_check_fbb_issue(u8 *dev_id);

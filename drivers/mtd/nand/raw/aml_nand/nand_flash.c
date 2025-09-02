@@ -24,6 +24,7 @@ extern void test_timing(struct mtd_info *mtd, struct nand_chip *chip);
 
 int nand_fbb_issue_flag;
 int check_1_2page_sparebyte;
+int first_main_and_spare_check_bad;
 struct aml_nand_flash_dev aml_nand_flash_ids[] = {
 	{"B revision NAND 8GiB MT29F64G08CBABA",
 		{NAND_MFR_MICRON, 0x64, 0x44, 0x4B, 0xA9},
@@ -308,6 +309,18 @@ struct aml_nand_flash_dev aml_nand_flash_ids[] = {
 		15,
 		0,
 		(NAND_TIMING_MODE5 | NAND_ECC_BCH8_MODE )},
+
+	{"GIGA NAND 4Gib GD9FU4G8F4D",
+		{NAND_MFR_GIGA, 0xdc, 0x80, 0xa6, 0x63},
+		4096,
+		512,
+		0x40000,
+		256,
+		1,
+		9,
+		15,
+		0,
+		(NAND_TIMING_MODE5 | NAND_ECC_BCH8_MODE)},
 
 	{"A revision NAND 4Gib EMST ",
 		{NAND_ID_ESMT, 0xac, 0x90, 0x15, 0x54, 0x7f},
@@ -942,7 +955,6 @@ u8 samsung_nand_id0[][MAX_ID_LEN] = {
 	{NAND_MFR_SAMSUNG, 0xd3, 0x51, 0x95, 0x5a},
 };
 
-
 int aml_get_samsung_fbbt_flag(void)
 {
 	return check_1_2page_sparebyte;
@@ -957,6 +969,27 @@ void aml_nand_check_samsung_fbbt_flag(u8 *dev_id)
 		if (!strncmp((char *)samsung_nand_id0[i], (char *)dev_id,
 			     strlen((const char *)samsung_nand_id0[i])))
 			check_1_2page_sparebyte = 1;
+	}
+}
+
+u8 gigadevice_nand_id0[][MAX_ID_LEN] = {
+	{NAND_MFR_GIGA, 0xdc, 0x80, 0xa6, 0x63},
+};
+
+int aml_get_gigadevice_fbbt_flag(void)
+{
+	return first_main_and_spare_check_bad;
+}
+
+void aml_nand_check_gigadevice_fbbt_flag(u8 *dev_id)
+{
+	int i, k;
+
+	k = ARRAY_SIZE(gigadevice_nand_id0);
+	for (i = 0; i < k; i++) {
+		if (!strncmp((char *)gigadevice_nand_id0[i], (char *)dev_id,
+			     strlen((const char *)gigadevice_nand_id0[i])))
+			first_main_and_spare_check_bad = 1;
 	}
 }
 
@@ -1274,6 +1307,8 @@ static int aml_nand_scan_ident(struct mtd_info *mtd, int maxchips)
 	aml_nand_check_fbb_issue(aml_type->id);
 	if (aml_chip->mfr_type == NAND_MFR_SAMSUNG)
 		aml_nand_check_samsung_fbbt_flag(dev_id);
+	else if (aml_chip->mfr_type == NAND_MFR_GIGA)
+		aml_nand_check_gigadevice_fbbt_flag(dev_id);
 
 	for (i = 0; i < ARRAY_SIZE(support_data_rcy_id); i++) {
 		if (aml_chip->mfr_type == support_data_rcy_id[i][0] &&

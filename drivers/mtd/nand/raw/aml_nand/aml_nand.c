@@ -1774,6 +1774,10 @@ int aml_nand_scan_shipped_bbt(struct mtd_info *mtd)
 				} else
 					addr = offset +
 				(pages_per_blk - 1) * read_cnt * mtd->writesize;
+
+				if (aml_get_gigadevice_fbbt_flag())
+					addr = offset +
+				(pages_per_blk - 1) * read_cnt * mtd->writesize;
 			}
 
 			realpage = (int)(addr >> chip->page_shift);
@@ -1879,6 +1883,16 @@ int aml_nand_scan_shipped_bbt(struct mtd_info *mtd)
 				col0_oob = chip->read_byte(mtd);
 				//pr_info("col0_oob =%x\n",col0_oob);
 			}
+
+	if (aml_get_gigadevice_fbbt_flag()) {
+		if (col0_oob != 0xFF || col0_data != 0xFF) {
+			printf("detect factory Bad block:%llx blk=%d chip=%d\n",
+					(u64)addr, start_blk, i);
+			bad_blk_cnt++;
+			aml_chip->block_status[start_blk] = NAND_FACTORY_BAD;
+			break;
+		}
+	}
 
 	if ((col0_oob == 0xFF))
 		continue;

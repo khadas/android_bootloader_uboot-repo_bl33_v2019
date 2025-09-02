@@ -257,7 +257,8 @@ static int aml_nfc_get_clk_name(struct hw_controller *controller)
 	return clk_enable(&controller->gate);
 }
 
-void get_sys_clk_rate_mtd(struct hw_controller *controller, int *rate)
+void get_sys_clk_rate_mtd(struct hw_controller *controller, int *rate,
+			  struct aml_nand_chip *aml_chip)
 {
 	int bus_cycle, bus_timing;
 	unsigned int clk, clk_div, clk_src;
@@ -281,6 +282,8 @@ void get_sys_clk_rate_mtd(struct hw_controller *controller, int *rate)
 		clk_set_rate(&controller->div, clk);
 		bus_cycle  = 6;
 		bus_timing = bus_cycle + 1;
+		if (aml_chip->T_REA && aml_chip->T_REA <= 9)
+			bus_timing = bus_cycle;
 	}
 	clk_div = clk /clk_freq;
 	if (clk % clk_freq)
@@ -301,7 +304,7 @@ static void m3_nand_hw_init(struct aml_nand_chip *aml_chip)
 {
 	int sys_clk_rate = 200;
 
-	get_sys_clk_rate_mtd(controller, &sys_clk_rate);
+	get_sys_clk_rate_mtd(controller, &sys_clk_rate, aml_chip);
 
 	return;
 }
@@ -322,7 +325,7 @@ static void m3_nand_adjust_timing(struct aml_nand_chip *aml_chip)
 	else
 		sys_clk_rate = 250;
 
-	get_sys_clk_rate_mtd(controller, &sys_clk_rate);
+	get_sys_clk_rate_mtd(controller, &sys_clk_rate, aml_chip);
 }
 
 static int m3_nand_options_confirm(struct aml_nand_chip *aml_chip)

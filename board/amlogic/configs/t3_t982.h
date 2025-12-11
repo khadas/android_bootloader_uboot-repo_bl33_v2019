@@ -156,6 +156,7 @@
 	"upgrade_key_flag=2\0"\
 	"suspend=off\0"\
 	"powermode=on\0"\
+	"powermode_ini=0\0"\
 	"ffv_wake=off\0"\
 	"ffv_freeze=off\0"\
 	"logic_addr=0x0\0" \

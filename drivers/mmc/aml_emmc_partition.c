@@ -324,6 +324,10 @@ int fill_ept_by_gpt(struct mmc *mmc, struct _iptbl *p_iptbl_ept)
 			env_set("vendor_boot_mode", "true");
 			printf("enable vendor_boot\n");
 		}
+
+		debug("%02d %10s %016llx %016llx\n", i,
+			partitions[i].name, partitions[i].offset,
+			partitions[i].size);
 	}
 	ept->count = i;
 	free(gpt_pte);
@@ -1360,31 +1364,96 @@ int check_gpt_change(struct blk_desc *dev_desc, void *buf)
 
 				if (strcmp(name, "userdata") == 0 &&
 					partitions[j].offset == offset &&
-					(partitions[j].size - size) == 0x200000) {
+					partitions[j].size != size) {
 					printf("userdata offset is same, just size changed\n");
-					printf("move backgpt to gap\n");
-					gpt_h->last_usable_lba = cpu_to_le64(dev_desc->lba - 1);
-					gpt_h->alternate_lba = gpt_e[1].starting_lba - 1;
-					gpt_e[i].ending_lba = gpt_h->last_usable_lba;
+					if ((partitions[j].size - size) == 0x200000) {
+						printf("new size small 2M, move backgpt to gap\n");
+						gpt_h->last_usable_lba =
+							cpu_to_le64(dev_desc->lba - 1);
+						gpt_h->alternate_lba = gpt_e[1].starting_lba - 1;
+						gpt_e[i].ending_lba = gpt_h->last_usable_lba;
 
-					printf("GPT: reset last_usable_lba: %llX\n",
-						le64_to_cpu(gpt_h->last_usable_lba));
-					printf("GPT: reset alternate_lba: %llX\n",
-						le64_to_cpu(gpt_h->alternate_lba));
-					printf("reset userdata size: %016llx\n",
-						((le64_to_cpu(gpt_e[i].ending_lba) + 1) -
-						le64_to_cpu(gpt_e[i].starting_lba)) << 9ULL);
+						printf("GPT: reset last_usable_lba: %llX\n",
+							le64_to_cpu(gpt_h->last_usable_lba));
+						printf("GPT: reset alternate_lba: %llX\n",
+							le64_to_cpu(gpt_h->alternate_lba));
+						printf("reset userdata size: %016llx\n",
+							((le64_to_cpu(gpt_e[i].ending_lba) + 1) -
+							le64_to_cpu(gpt_e[i].starting_lba)) <<
+							9ULL);
+						calc_crc32 = crc32(0, (const unsigned char *)gpt_e,
+							entries_num *
+							le32_to_cpu(gpt_h->sizeof_partition_entry));
+						gpt_h->partition_entry_array_crc32 = calc_crc32;
+						gpt_h->header_crc32 = 0;
+						calc_crc32 = crc32(0, (const unsigned char *)gpt_h,
+								le32_to_cpu(gpt_h->header_size));
+						gpt_h->header_crc32 = calc_crc32;
+						ret = 5;
+						data_size_new = partitions[j].size;
+					} else if ((size - partitions[j].size) == 0x200000) {
+						printf("new size large 2M\n");
+						gpt_h->alternate_lba =
+							cpu_to_le64(dev_desc->lba - 1);
+						gpt_h->last_usable_lba =
+							cpu_to_le64(dev_desc->lba - 34);
+						gpt_e[i].ending_lba =
+							((gpt_h->last_usable_lba >> 12) << 12) - 1;
 
-					calc_crc32 = crc32(0, (const unsigned char *)gpt_e,
-						entries_num *
-						le32_to_cpu(gpt_h->sizeof_partition_entry));
-					gpt_h->partition_entry_array_crc32 = calc_crc32;
-					gpt_h->header_crc32 = 0;
-					calc_crc32 = crc32(0, (const unsigned char *)gpt_h,
-							le32_to_cpu(gpt_h->header_size));
-					gpt_h->header_crc32 = calc_crc32;
-					ret = 5;
-					data_size_new = partitions[j].size;
+						printf("GPT: reset last_usable_lba: %llX\n",
+							le64_to_cpu(gpt_h->last_usable_lba));
+						printf("GPT: reset alternate_lba: %llX\n",
+							le64_to_cpu(gpt_h->alternate_lba));
+						printf("reset userdata size: %016llx\n",
+							((le64_to_cpu(gpt_e[i].ending_lba) + 1) -
+							le64_to_cpu(gpt_e[i].starting_lba)) <<
+							9ULL);
+						calc_crc32 = crc32(0, (const unsigned char *)gpt_e,
+							entries_num *
+							le32_to_cpu(gpt_h->sizeof_partition_entry));
+						gpt_h->partition_entry_array_crc32 = calc_crc32;
+						gpt_h->header_crc32 = 0;
+						calc_crc32 = crc32(0, (const unsigned char *)gpt_h,
+								le32_to_cpu(gpt_h->header_size));
+						gpt_h->header_crc32 = calc_crc32;
+						ret = 5;
+						data_size_new = partitions[j].size;
+					} else if (size > partitions[j].size) {
+						printf("other new size large case\n");
+						printf("last_usable_lba: %llX\n",
+							le64_to_cpu(gpt_h->last_usable_lba));
+						printf("alternate_lba: %llX\n",
+							le64_to_cpu(gpt_h->alternate_lba));
+						printf("userdata size: %016llx\n",
+							((le64_to_cpu(gpt_e[i].ending_lba) + 1) -
+							le64_to_cpu(gpt_e[i].starting_lba))
+							<< 9ULL);
+
+						gpt_e[i].ending_lba =
+							cpu_to_le64((partitions[j].size >> 9ULL) +
+							le64_to_cpu(gpt_e[i].starting_lba) - 1);
+						gpt_h->last_usable_lba =
+							cpu_to_le64(gpt_e[i].starting_lba);
+
+						printf("GPT: reset last_usable_lba: %llX\n",
+							le64_to_cpu(gpt_h->last_usable_lba));
+						printf("GPT: reset alternate_lba: %llX\n",
+							le64_to_cpu(gpt_h->alternate_lba));
+						printf("reset userdata size: %016llx\n",
+							((le64_to_cpu(gpt_e[i].ending_lba) + 1) -
+							le64_to_cpu(gpt_e[i].starting_lba)) <<
+							9ULL);
+						calc_crc32 = crc32(0, (const unsigned char *)gpt_e,
+							entries_num *
+							le32_to_cpu(gpt_h->sizeof_partition_entry));
+						gpt_h->partition_entry_array_crc32 = calc_crc32;
+						gpt_h->header_crc32 = 0;
+						calc_crc32 = crc32(0, (const unsigned char *)gpt_h,
+								le32_to_cpu(gpt_h->header_size));
+						gpt_h->header_crc32 = calc_crc32;
+						ret = 5;
+						data_size_new = partitions[j].size;
+					}
 				}
 			}
 		}

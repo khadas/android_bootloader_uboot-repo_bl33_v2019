@@ -39,6 +39,7 @@ extern efuse_obj_field_t efuse_field;
 #define BOOTLOADER_MAX_SIZE		(4 * 1024 * 1024)
 #define MIB_SIZE                (1024 * 1024)
 #define GPT_OFFSET              0x3DFE00
+#define GPT2_OFFSET             0x3EC600
 #define DTS_GPT_OFFSET          0x3E0000
 
 #define BOOTLOADER_CHECK_SIZE  2048
@@ -572,6 +573,7 @@ static int check_bootloader(int slot)
 	struct blk_desc *dev_desc;
 	gpt_header *gpt_h1;
 	gpt_header *gpt_h2;
+	gpt_header *gpt_h3;
 
 #ifdef CONFIG_MMC_MESON_GX
 	struct mmc *mmc = NULL;
@@ -643,14 +645,22 @@ static int check_bootloader(int slot)
 			(GPT_PRIMARY_PARTITION_TABLE_LBA *
 			dev_desc->blksz);
 
+		gpt_h3 = (void *)buffer_dest + GPT2_OFFSET +
+			(GPT_PRIMARY_PARTITION_TABLE_LBA *
+			dev_desc->blksz);
+
 		printf("gpt_h1 signature is: 0x%llX\n",
 		       le64_to_cpu(gpt_h1->signature));
 
 		printf("gpt_h2 signature is: 0x%llX\n",
 		       le64_to_cpu(gpt_h2->signature));
 
+		printf("gpt_h3 signature is: 0x%llX\n",
+		       le64_to_cpu(gpt_h3->signature));
+
 		if (le64_to_cpu(gpt_h1->signature) == GPT_HEADER_SIGNATURE_UBOOT ||
-			le64_to_cpu(gpt_h2->signature) == GPT_HEADER_SIGNATURE_UBOOT) {
+			le64_to_cpu(gpt_h2->signature) == GPT_HEADER_SIGNATURE_UBOOT ||
+			le64_to_cpu(gpt_h3->signature) == GPT_HEADER_SIGNATURE_UBOOT) {
 			printf("backup slot has gpt, set dts_to_gpt to 0\n");
 #if CONFIG_IS_ENABLED(AML_UPDATE_ENV)
 			env_set("dts_to_gpt", "0");

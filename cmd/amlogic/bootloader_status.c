@@ -34,6 +34,7 @@ typedef boot_img_hdr_t boot_img_hdr;
 #define BOOTLOADER_MAX_SIZE		(4 * 1024 * 1024)
 #define MIB_SIZE                (1024 * 1024)
 #define GPT_OFFSET              0x3DFE00
+#define GPT2_OFFSET             0x3EC600
 #define DTS_GPT_OFFSET          0x3E0000
 #define MAX_VBMETA_SIZE         (8 * 1024)
 
@@ -589,6 +590,7 @@ static int update_gpt(int flag)
 		}
 
 		if (is_valid_gpt_buf(dev_desc, buffer + GPT_OFFSET) &&
+				is_valid_gpt_buf(dev_desc, buffer + GPT2_OFFSET) &&
 				is_valid_gpt_buf(dev_desc, buffer + DTS_GPT_OFFSET)) {
 			printf("printf normal bootloader.img, no gpt partition table\n");
 			ret = -1;
@@ -598,6 +600,8 @@ static int update_gpt(int flag)
 				erase_flag = check_gpt_change(dev_desc, buffer + GPT_OFFSET);
 			} else if (!is_valid_gpt_buf(dev_desc, buffer + DTS_GPT_OFFSET)) {
 				erase_flag = check_gpt_change(dev_desc, buffer + DTS_GPT_OFFSET);
+			} else if (!is_valid_gpt_buf(dev_desc, buffer + GPT2_OFFSET)) {
+				erase_flag = check_gpt_change(dev_desc, buffer + GPT2_OFFSET);
 			} else {
 				printf("printf normal bootloader.img, no gpt partition table\n");
 			}
@@ -637,6 +641,9 @@ static int update_gpt(int flag)
 			} else if (!is_valid_gpt_buf(dev_desc, buffer + DTS_GPT_OFFSET)) {
 				write_gpt = write_mbr_and_gpt_partitions(dev_desc,
 									buffer + DTS_GPT_OFFSET);
+			} else if (!is_valid_gpt_buf(dev_desc, buffer + GPT2_OFFSET)) {
+				write_gpt = write_mbr_and_gpt_partitions(dev_desc,
+									buffer + GPT2_OFFSET);
 			} else {
 				printf("printf normal bootloader.img, no gpt partition table\n");
 			}

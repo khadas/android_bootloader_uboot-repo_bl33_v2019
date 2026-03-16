@@ -730,23 +730,25 @@ static void hdmitx_load_dts_config(struct hdmitx_dev *hdev)
 	int node;
 	char *propdata;
 	int ret;
+	u32 hdr_8bit_en = 0;
 
 	hdev->limit_res_1080p = 0;
+	hdev->hdr_8bit_en = 0;
 	dt_blob = gd->fdt_blob;
 	if (dt_blob == NULL) {
-		printf("ERR: hdmitx: dt_blob is null\n");
+		printf("hdmitx: dt_blob is null\n");
 		return;
 	}
 
 	ret = fdt_check_header(dt_blob);
 	if (ret < 0) {
-		printf("ERR: hdmitx: check dts: %s\n", fdt_strerror(ret));
+		printf("hdmitx: check dts: %s\n", fdt_strerror(ret));
 		return;
 	}
 
 	node = fdt_path_offset(dt_blob, "/amhdmitx");
 	if (node < 0) {
-		printf("ERR: hdmitx: not find /amhdmitx node: %s\n", fdt_strerror(node));
+		printf("hdmitx: not find /amhdmitx node: %s\n", fdt_strerror(node));
 		return;
 	}
 
@@ -760,6 +762,14 @@ static void hdmitx_load_dts_config(struct hdmitx_dev *hdev)
 		hdev->limit_res_1080p = 0;
 	}
 	printf("limit_res_1080p: %d\n", hdev->limit_res_1080p);
+
+	propdata = (char *)fdt_getprop(dt_blob, node, "hdr_8bit_en", NULL);
+	if (propdata) {
+		hdr_8bit_en = be32_to_cpup((u32 *)propdata);
+		if (hdr_8bit_en)
+			hdev->hdr_8bit_en = hdr_8bit_en;
+	}
+	printf("hdr_8bit_en: %d\n", hdev->hdr_8bit_en);
 }
 
 void hdmitx_init(void)

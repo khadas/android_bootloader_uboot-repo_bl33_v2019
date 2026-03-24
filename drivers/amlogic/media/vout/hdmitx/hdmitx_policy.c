@@ -257,6 +257,12 @@ static const char *MODE_NON4K_LIST[] = {
 	MODE_1080P50HZ,
 	MODE_720P,
 	MODE_720P50HZ,
+	MODE_4K2K30HZ,
+	MODE_4K2K25HZ,
+	MODE_4K2K24HZ,
+	MODE_1080P30HZ,
+	MODE_1080P25HZ,
+	MODE_1080P24HZ,
 	MODE_576P,
 	MODE_480P,
 	MODE_1080I,
@@ -270,6 +276,12 @@ static const char *MODE_NON4K_LIST_50HZ[] = {
 	MODE_1080P,
 	MODE_720P50HZ,
 	MODE_720P,
+	MODE_4K2K30HZ,
+	MODE_4K2K25HZ,
+	MODE_4K2K24HZ,
+	MODE_1080P30HZ,
+	MODE_1080P25HZ,
+	MODE_1080P24HZ,
 	MODE_576P,
 	MODE_480P,
 	MODE_1080I50HZ,
@@ -1635,7 +1647,7 @@ static int meson_mode_support_mode(struct input_hdmi_data *hdmi_data,
 	return ret;
 }
 
-void hdr_scene_process(struct input_hdmi_data *hdmi_data,
+bool hdr_scene_process(struct input_hdmi_data *hdmi_data,
 	scene_output_info_t *output_info)
 {
 	bool find = false;
@@ -1652,7 +1664,7 @@ void hdr_scene_process(struct input_hdmi_data *hdmi_data,
 	bool need_frac_check = true;
 
 	if (!hdmi_data || !output_info)
-		return;
+		return false;
 	preferred_frac = hdmi_data->is_preferred_frac_mode;
 	/* if switch color depth to 8bit in the menu, and then switch to
 	 * "always HDR", it will actually not enable HDR as color depth
@@ -1793,6 +1805,7 @@ void hdr_scene_process(struct input_hdmi_data *hdmi_data,
 		const char *mode_result = find_frac_preferred_mode(preferred_frac, output_info->final_displaymode);
 		strlcpy(output_info->final_displaymode, mode_result, sizeof(output_info->final_displaymode));
 	}
+	return find;
 }
 
 /* SDR scene policy process */

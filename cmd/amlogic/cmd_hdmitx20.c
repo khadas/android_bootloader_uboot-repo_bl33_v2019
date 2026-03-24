@@ -970,6 +970,7 @@ void scene_process(struct hdmitx_dev *hdev,
 {
 	hdmi_data_t hdmidata;
 	int dv_support = 0;
+	bool hdr_support = false;
 
 	if (!hdev || !scene_output_info)
 		return;
@@ -1000,7 +1001,10 @@ void scene_process(struct hdmitx_dev *hdev,
 		 * already done above, just sync with sysctrl
 		 */
 	} else if (is_hdr_preference(hdev) || dv_support != 0) {
-		hdr_scene_process(&hdmidata, scene_output_info);
+		hdr_support = hdr_scene_process(&hdmidata, scene_output_info);
+		/* if not find hdr resolution and color space, run sdr policy */
+		if (!hdr_support)
+			sdr_scene_process(&hdmidata, scene_output_info);
 		/* if the mode not support amdv, and fallback to hdr/sdr,
 		 * but amdv was enabled by HWC, need to forcely change
 		 * dolby_status to std mode(for example, from ll_mode).

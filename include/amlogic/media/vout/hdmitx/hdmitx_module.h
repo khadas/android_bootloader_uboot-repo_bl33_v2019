@@ -77,7 +77,7 @@ int dolbyvision_scene_process(hdmi_data_t *hdmi_data,
 	scene_output_info_t *output_info);
 void sdr_scene_process(hdmi_data_t *hdmi_data,
 	scene_output_info_t *output_info);
-void hdr_scene_process(struct input_hdmi_data *hdmi_data,
+bool hdr_scene_process(struct input_hdmi_data *hdmi_data,
 	scene_output_info_t *output_info);
 bool _is_y420_vic(enum hdmi_vic vic);
 

@@ -58,12 +58,18 @@
 #define AML_ADC_POWER_KEY_CHAN   2  /*channel range: 0-7*/
 #define AML_ADC_POWER_KEY_VAL	0  /*sample value range: 0-1023*/
 
+#ifdef CONFIG_NOVERBOSE_BUILD
+#define SILENT		"silent=1\0"
+#else
+#define SILENT		"silent=0\0"
+#endif
+
 /* args/envs */
 #define CONFIG_SYS_MAXARGS  64
 
 /* define for linux/android system */
 #define SYSTEM_PRI_ENV_SETTINGS \
-	"silent=0\0"\
+	SILENT \
 	"config_csc_en=1\0" \
 	"display_bpp=16\0" \
 	"display_color_index=16\0" \

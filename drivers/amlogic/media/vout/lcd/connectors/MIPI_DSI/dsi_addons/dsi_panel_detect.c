@@ -267,7 +267,7 @@ static void dsi_panel_detect_drv_config_reload(struct aml_lcd_drv_s *pdrv)
 	lcd_panel_config_load_to_drv(pdrv);
 
 #ifdef CONFIG_AML_LCD_BACKLIGHT
-	aml_bl_probe_single(pdrv->index, load_id_temp);
+	aml_bl_probe(pdrv->index, load_id_temp);
 #endif
 	lcd_encl_on(pdrv);
 	if ((pdrv->status & LCD_STATUS_ENCL_ON) == 0)

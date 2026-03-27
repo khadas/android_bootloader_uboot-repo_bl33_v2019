@@ -371,10 +371,10 @@ unsigned int get_dccd_crc(void);
 #endif
 
 /* aml_bl driver */
-void aml_bl_probe_single(unsigned char index, int load_id);
-void aml_bl_remove_all(void);
+#ifdef CONFIG_AML_LCD_BACKLIGHT
+void aml_bl_probe(unsigned char index, int load_id);
+void bl_driver_remove(unsigned char index);
 int aml_bl_index_add(int drv_index, int conf_index);
-int aml_bl_index_remove(int drv_index);
 int aml_bl_init(void);
 int aml_bl_get_state(int index);
 void aml_bl_driver_enable(int index);
@@ -385,6 +385,7 @@ void aml_bl_set_level(int index, int level);
 int aml_bl_get_level(int index);
 void aml_bl_config_print(int index);
 int aml_bl_pwm_reg_config_init(struct aml_lcd_data_s *pdata);
+#endif
 
 #endif
 

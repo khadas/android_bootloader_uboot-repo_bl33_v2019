@@ -1102,6 +1102,7 @@ int do_bootm_states(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[],
 #ifdef CONFIG_AML_DEFENDKEY
 	defendkey_process();
 #endif
+	run_command("secinfo", 0);
 
 	/* From now on, we need the OS boot function */
 	if (ret)

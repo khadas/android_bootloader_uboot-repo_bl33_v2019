@@ -207,4 +207,10 @@ config CMD_MBSPI
 	Enable mbox spi test
 	Send a SPI transferring request command to AOCPU
 
+config CMD_SECINFO
+	bool "enable secinfo cmd"
+	default n
+	help
+	Enable secinfo cmd
+	Pass secinfo through bootargs.
 endmenu

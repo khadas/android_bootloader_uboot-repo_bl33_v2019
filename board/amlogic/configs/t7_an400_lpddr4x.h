@@ -135,6 +135,8 @@
 		"eDPTX=${eDP_ctrl} "\
 		"outputmode=${outputmode} hdmitx=${colorattribute},scan_info:${scan_info};"\
 		"\0"\
+	"connector0_type=HDMI-A-A\0" \
+	"cvbsmode=576cvbs\0" \
 	"init_display="\
 		"hdmitx hpd;hdmitx get_parse_edid;dovi process;"\
 		"osd open;osd clear;run load_bmp_logo;bmp scale;vout output ${outputmode};"\

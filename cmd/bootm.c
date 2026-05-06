@@ -167,7 +167,7 @@ int do_bootm(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 		//char *pnewbootargs = (char *)0x6000000;
 		if (pnewbootargs) {
 			memset((void *)pnewbootargs, 0, nlen);
-			sprintf(pnewbootargs, "%s reboot_mode=%s\n", pbootargs, preboot_mode);
+			sprintf(pnewbootargs, "%s reboot_mode=%s ", pbootargs, preboot_mode);
 			env_set("bootargs", pnewbootargs);
 			free(pnewbootargs);
 			pnewbootargs = NULL;

@@ -692,8 +692,6 @@ static void bl_power_init_on(struct aml_bl_drv_s *bdrv)
 {
 	int i;
 
-	bl_pwm_config_update(bdrv);
-
 	switch (bdrv->config.method) {
 	case BL_CTRL_PWM:
 		bl_set_pwm(bdrv->config.bl_pwm);
@@ -803,7 +801,7 @@ void aml_bl_probe(unsigned char index, int load_id)
 		bl_driver_remove(index);
 		return;
 	}
-
+	bl_pwm_config_update(bdrv);
 	bl_power_init_off(bdrv);
 }
 

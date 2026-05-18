@@ -15,6 +15,7 @@
 #ifdef CONFIG_AML_VOUT
 #include <amlogic/media/vout/aml_vout.h>
 #endif
+#include "../../drivers/amlogic/media/vout/hdmitx/hdmitx21/hdmitx_drv.h"
 
 #define msleep(i) udelay((i) * 1000)
 static unsigned char edid_raw_buf[512] = {0};
@@ -168,7 +169,50 @@ static void hdmitx_mask_rx_info(struct hdmitx_dev *hdev)
 	}
 }
 
-/* If environment qms_en is true, and RX supports QMS, and the
+static void save_hdmi_tfr_mode(void)
+{
+	const char *tfr_mode = NULL;
+	const char *mode = NULL;
+	const struct hdmi_timing *tfr_timing = NULL;
+	const struct hdmi_timing *mode_timing = NULL;
+
+	/*
+	 * case1: hdmimode not none
+	 *        if TV changed, hdmimode != outputmode
+	 */
+	tfr_mode = env_get("hdmimode");
+	if (tfr_mode) {
+		tfr_timing = hdmitx21_gettiming_from_name(tfr_mode);
+		if (tfr_timing) {
+			mode = env_get("outputmode");
+			mode_timing = hdmitx21_gettiming_from_name(mode);
+			if (mode_timing->h_active < tfr_timing->h_active &&
+				mode_timing->v_freq < tfr_timing->v_freq)
+				env_set("tfr_mode", env_get("outputmode"));
+			else
+				env_set("tfr_mode", env_get("hdmimode"));
+			pr_info("hdmitx: qms: save tfr mode %s from hdmimode\n", tfr_mode);
+			return;
+		}
+	}
+
+	/*
+	 * case2: hdmimode as none, or NULL
+	 */
+	tfr_mode = env_get("outputmode");
+	if (tfr_mode) {
+		tfr_timing = hdmitx21_gettiming_from_name(tfr_mode);
+		if (tfr_timing) {
+			env_set("tfr_mode", tfr_mode);
+			pr_info("hdmitx: qms: save tfr mode %s from outputmoe\n", tfr_mode);
+			return;
+		}
+	}
+	pr_info("hdmitx: qms: failed to save tfr mode\n");
+}
+
+/*
+ * If environment qms_en is true, and RX supports QMS, and the
  * output mode is BRR then enable TX QMS
  */
 static void qms_scene_pre_process(struct hdmitx_dev *hdev)
@@ -176,7 +220,8 @@ static void qms_scene_pre_process(struct hdmitx_dev *hdev)
 	bool env_qms_en = 0;
 	bool rx_qms_cap = 0;
 	enum hdmi_vic qms_brr_vic = HDMI_UNKNOWN;
-	const struct hdmi_timing *t = NULL;
+	const struct hdmi_timing *tfr_timing = NULL;
+	const struct hdmi_timing *brr_timing = NULL;
 	char *color = NULL;
 	const char *i_modes[3] = {
 		"480i", "576i", "1080i",
@@ -193,9 +238,28 @@ static void qms_scene_pre_process(struct hdmitx_dev *hdev)
 		if ((!strcmp(reboot_mode, "factory_reset")) || (!strcmp(reboot_mode, "update")))
 			recovery_mode = true;
 	}
-	hdev->qms_en = 0; /* default as 0 */
+
+	/* default as 0 */
+	hdev->qms_en = 0;
+
+	if (hdev->vic == HDMI_UNKNOWN)
+		return;
+
+	rx_qms_cap = hdev->RXCap.qms;
+
+	/* save current hdmimode/outputmode is QMS/TFR mode */
+	if (!rx_qms_cap)
+		return;
+
+	/* check uboot environment */
+	/* recovery mode not support qms */
+	if (env_get("qms_en") && (env_get_ulong("qms_en", 10, 0) == 1) && !recovery_mode)
+		env_qms_en = 1;
+	else
+		return;
+
 	/* if current mode is interlaced mode, then skip QMS */
-	mode = env_get("hdmimode");
+	mode = env_get("outputmode");
 	if (!mode)
 		return;
 	for (i = 0; i < 3; i++) {
@@ -203,50 +267,54 @@ static void qms_scene_pre_process(struct hdmitx_dev *hdev)
 			return;
 	}
 
-	/* check uboot environment */
-	/* recovery mode not support qms */
-	if (env_get("qms_en") && (env_get_ulong("qms_en", 10, 0) == 1) && !recovery_mode)
-		env_qms_en = 1;
+	//check_hdmi_env_params();
 
-	rx_qms_cap = hdev->RXCap.qms;
+	save_hdmi_tfr_mode();
 
-	qms_brr_vic = hdmitx_find_brr_vic(hdev->vic);
+	mode = env_get("tfr_mode");
+	if (!mode)
+		return;
+	tfr_timing = hdmitx21_gettiming_from_name(mode);
+	qms_brr_vic = hdmitx_find_brr_vic(tfr_timing->vic);
 
 	if (env_qms_en && rx_qms_cap && qms_brr_vic != HDMI_UNKNOWN)
 		hdev->qms_en = 1;
-	pr_info("QMS: env %d rx %d vic %d brr_vic %d\n", env_qms_en, rx_qms_cap,
-		hdev->vic, qms_brr_vic);
-	if (!hdev->qms_en)
+	else
 		return;
-	hdev->brr_vic = qms_brr_vic;
-	/* reconfig the hdmi para */
-	t = hdmitx21_gettiming_from_vic(hdev->brr_vic);
-	if (!t) {
-		pr_info("not find brr_vic %d timing\n", hdev->brr_vic);
+	/* check tfr is less than brr */
+	mode = env_get("outputmode");
+	brr_timing = hdmitx21_gettiming_from_vic(qms_brr_vic);
+	if (brr_timing->v_freq < tfr_timing->v_freq) {
+		hdev->qms_en = 0;
+		color = env_get("colorattribute");
+		hdev->vic = tfr_timing->vic;
+		mode = tfr_timing->sname ? tfr_timing->sname : tfr_timing->name;
+		hdev->para = hdmitx21_get_fmtpara(mode, color);
+		pr_info("hdmitx: qms: tfr %s larger than brr %s\n", env_get("tfr_mode"), mode);
 		return;
 	}
+
+	pr_info("hdmitx: qms: env %d rx %d vic %d brr_vic %d\n",
+		env_qms_en, rx_qms_cap, hdev->vic, qms_brr_vic);
+
+	hdev->brr_vic = qms_brr_vic;
+	/* reconfig the hdmi para */
+	brr_timing = hdmitx21_gettiming_from_vic(hdev->brr_vic);
 	color = env_get("colorattribute");
 	/* save brr_vic to vic without the environment */
 	hdev->vic = hdev->brr_vic;
-	hdev->para = hdmitx21_get_fmtpara(t->sname ? t->sname : t->name, color);
+	mode = brr_timing->sname ? brr_timing->sname : brr_timing->name;
+	hdev->para = hdmitx21_get_fmtpara(mode, color);
+	//check_hdmi_env_params();
 }
 
 static void qms_scene_post_process(struct hdmitx_dev *hdev)
 {
-	const struct hdmi_timing *t = NULL;
-
-	// Init QMS parameter
+	if (!hdev->qms_en)
+		return;
+	/* Init QMS parameter */
 	vrr_init_qms_para(hdev);
-
-	/* set the BRR name as hdmimode and outputmode */
-	if (hdev->qms_en) {
-		t = hdmitx21_gettiming_from_vic(hdev->brr_vic);
-		if (t) {
-			env_set("hdmimode", t->sname ? t->sname : t->name);
-			env_set("outputmode", env_get("hdmimode")); /* reassing to outputmode */
-			pr_info("set outputmode as %s %d\n", env_get("outputmode"), hdev->brr_vic);
-		}
-	}
+	env_set("tfr_mode", NULL);
 }
 
 int aml_hdmitx_output(const char *mode)
@@ -343,6 +411,7 @@ int aml_hdmitx_output(const char *mode)
 	 * driver will pass it to kernel, and do
 	 * mode setting again when vout init in kernel
 	 */
+	qms_scene_pre_process(hdev);
 	hdmitx21_set(hdev);
 	qms_scene_post_process(hdev);
 	if (hdev->frl_rate && !hdev->flt_train_st) {
@@ -1264,6 +1333,7 @@ static int _do_get_parse_edid(cmd_tbl_t *cmdtp, int flag, int argc, char *const 
 	hdev->dongle_mode, hdev->dsc_policy, hdev->RXCap.edid_check);
 
 	get_parse_edid_data(hdev);
+	hdmitx_qms_map_vic(hdev);
 
 	/* check if the tv has changed or anything wrong */
 	store_checkvalue = (unsigned char *)env_get("hdmichecksum");
@@ -1485,7 +1555,6 @@ static int _do_get_parse_edid(cmd_tbl_t *cmdtp, int flag, int argc, char *const 
 	 * 120 or 60
 	 * TX cap & Rx Cap
 	 */
-	qms_scene_pre_process(hdev);
 	hdmitx_mask_rx_info(hdev);
 	hdmitx21_select_frl(hdev);
 	return 0;

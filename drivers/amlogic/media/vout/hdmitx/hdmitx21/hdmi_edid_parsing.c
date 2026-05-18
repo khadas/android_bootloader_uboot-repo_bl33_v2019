@@ -2350,19 +2350,86 @@ static bool pre_process_str(const char *name)
 		return true;
 }
 
+/*
+ * uboot cannot be executed temporarily, it is just to synchronize the code
+ * compilation pass, and then make modifications when it is used later.
+ */
+bool find_brr_mode(const char *mode, char *outputmode, int outputmode_size)
+{
+	struct hdmitx_dev *hdev = get_hdmitx21_device();
+	bool rx_qms_cap = 0;
+	bool env_qms_en = 0;
+	bool progressive_mode = 1;
+	const char *i_modes[3] = {
+		"480i", "576i", "1080i",
+	};
+	const struct hdmi_timing *tfr_timing = NULL;
+	const struct hdmi_timing *brr_timing = NULL;
+	const char *brr_mode = NULL;
+	int i;
+	enum hdmi_vic qms_brr_vic = HDMI_UNKNOWN;
+	const struct hdmi_timing *hdmitx21_gettiming_from_name(const char *name);
+
+	if (!mode || !outputmode) {
+		printf("%s invalid args\n", __func__);
+		return false;
+	}
+	if (outputmode_size - 1 <= 0)
+		outputmode_size = 1;
+
+	rx_qms_cap = hdev->RXCap.qms;
+	if (env_get("qms_en") && (env_get_ulong("qms_en", 10, 0) == 1))
+		env_qms_en = 1;
+
+	/* if current mode is interlaced mode, then skip QMS */
+	for (i = 0; i < 3; i++) {
+		if (strstr(mode, i_modes[i])) {
+			progressive_mode = 0;
+			break;
+		}
+	}
+
+	if (!(env_qms_en && progressive_mode && rx_qms_cap)) {
+		strncpy(outputmode, mode, outputmode_size - 1);
+		printf("hdmitx: qms: env %d mode %d rx_qms %d\n",
+			env_qms_en, progressive_mode, rx_qms_cap);
+		return false;
+	}
+	tfr_timing = hdmitx21_gettiming_from_name(mode);
+	if (!tfr_timing) {
+		strncpy(outputmode, mode, outputmode_size - 1);
+		printf("hdmitx: qms: not find timing of %s\n", mode);
+		return false;
+	}
+	qms_brr_vic = hdmitx_find_brr_vic(tfr_timing->vic);
+	brr_timing = hdmitx21_gettiming_from_vic(qms_brr_vic);
+	brr_mode = brr_timing->sname ? brr_timing->sname : brr_timing->name;
+	if (brr_timing->v_freq < tfr_timing->v_freq) {
+		strncpy(outputmode, mode, outputmode_size - 1);
+		printf("hdmitx: qms: tfr %s larger than brr %s\n",
+			tfr_timing->sname ? tfr_timing->sname : tfr_timing->name, brr_mode);
+		return false;
+	}
+	printf("hdmitx: qms: the brr mode of %s is %s\n", mode, brr_mode);
+	strncpy(outputmode, brr_mode, outputmode_size - 1);
+	return true;
+}
+
 bool mode_support_check(const char *mode, const char *color, hdmi_data_t *hdmi_data)
 {
 	struct hdmitx_dev *hdev = NULL;
 	struct hdmi_format_para *para = NULL;
 	const char *tmp_mode = NULL;
+	char tmp_buf[MODE_LEN] = {0};
 
 	if (!hdmi_data || !mode || !color)
 		return false;
 	hdev = container_of(hdmi_data->prxcap,
 			struct hdmitx_dev, RXCap);
 
+	find_brr_mode(mode, tmp_buf, sizeof(tmp_buf));
 	/* valid mode check now only support non frac mode */
-	tmp_mode = find_non_frac_preferred_mode(mode);
+	tmp_mode = find_non_frac_preferred_mode(tmp_buf);
 	para = hdmitx21_tst_fmt_name(tmp_mode, color);
 	return hdmitx_edid_check_valid_mode(hdev, para);
 }
@@ -2528,3 +2595,88 @@ enum hdmi_scan_mode hdmitx_check_scan_info(struct rx_cap *prxcap,
 	return scan_mode;
 }
 
+/* only check vic in edid */
+bool hdmitx_edid_validate_mode(struct rx_cap *rxcap, u32 vic)
+{
+	int i = 0;
+	bool edid_matched = false;
+
+	if (!rxcap || vic >= HDMITX_VESA_OFFSET)
+		return false;
+
+	if (vic < HDMITX_VESA_OFFSET) {
+	/* check cea cap */
+		for (i = 0 ; i < rxcap->VIC_count; i++) {
+			if (rxcap->VIC[i] == vic) {
+				edid_matched = true;
+				break;
+			}
+		}
+	} else {
+		enum hdmi_vic *vesa_t = &rxcap->vesa_timing[0];
+		/* check vesa mode. */
+		for (i = 0; i < VESA_MAX_TIMING && vesa_t[i]; i++) {
+			if (vic == vesa_t[i]) {
+				edid_matched = true;
+				break;
+			}
+		}
+	}
+
+	return edid_matched;
+}
+
+/* check if vic is supported by SOC hdmitx */
+int hdmitx_common_validate_vic(struct hdmitx_dev *hdev, u32 vic)
+{
+	const int max_refreshrate = hdev->max_refreshrate;
+	const struct hdmi_timing *timing = hdmitx21_gettiming_from_vic(vic);
+
+	if (!timing)
+		return -EINVAL;
+
+	/* soc level filter */
+	/* filter 1080p max size. */
+	if (hdev->limit_res_1080p) {
+		/*
+		 * if the vic equals to HDMI_0_UNKNOWN or VESA,
+		 * then create it as over limited
+		 */
+		if (vic == HDMI_0_UNKNOWN || vic >= HDMITX_VESA_OFFSET)
+			return -ERANGE;
+		/* check the resolution is over 1920x1080 or not */
+		if (timing->h_active > 1920 || timing->v_active > 1080)
+			return -ERANGE;
+
+		/* check the fresh rate is over 60hz or not */
+		if (timing->v_freq > 60000)
+			return -ERANGE;
+
+		/* test current vic is over 150MHz or not */
+		if (timing->pixel_freq > 150000)
+			return -ERANGE;
+	}
+
+	/* efuse ctrl all 4k mode */
+	if (hdev->efuse_dis_output_4k)
+		if (timing->v_active >= 2160)
+			return -ERANGE;
+
+	/* efuse ctrl 4k50, 4k60 */
+	if (hdev->efuse_dis_hdmi_4k60)
+		if (timing->v_active >= 2160 && timing->v_freq >= 5000)
+			return -ERANGE;
+
+	/* filter max refreshrate. */
+	if (timing->v_freq > (max_refreshrate * 1000)) {
+		/* HDMITX_INFO("validate refreshrate (%s)-(%d) fail\n", */
+		/* timing->name, timing->v_freq); */
+		return -EACCES;
+	}
+
+	/* ip level filter */
+	if (hdmitx_hw_validate_mode(vic, max_refreshrate) != 0)
+		return -EPERM;
+
+	return 0;
+}

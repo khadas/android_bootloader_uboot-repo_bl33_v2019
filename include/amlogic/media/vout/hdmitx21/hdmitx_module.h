@@ -51,6 +51,7 @@ struct hdmitx_dev {
 	u8 tx_max_frl_rate; /* configure in dts file */
 	bool flt_train_st; /* 0 means FLT train failed */
 	bool frl_train_fail_flag;
+	u32 max_refreshrate; /* configure in dts file */
 	u32 dsc_en;
 	u8 dsc_policy;
 	u32 dfm_type;
@@ -160,6 +161,7 @@ void get_hdmi_data(struct hdmitx_dev *hdev, hdmi_data_t *data);
 struct hdmi_format_para *hdmi_tst_fmt_name(char const *name, char const *attr);
 bool is_support_4k(void);
 bool is_supported_mode_attr(hdmi_data_t *hdmi_data, char *mode_attr);
+bool find_brr_mode(const char *mode, char *outputmode, int outputmode_size);
 bool mode_support_check(const char *mode, const char *color, hdmi_data_t *hdmi_data);
 bool hdmitx_chk_mode_attr_sup(hdmi_data_t *hdmi_data, const char *mode, const char *attr);
 int get_ubootenv_dv_type(void);
@@ -183,6 +185,7 @@ void hdmitx_sync_input_vpp_info(void);
 bool is_hdmi_mode(char *mode);
 void vrr_init_qms_para(struct hdmitx_dev *hdev);
 enum hdmi_vic hdmitx_find_brr_vic(enum hdmi_vic vic);
+void hdmitx_qms_map_vic(struct hdmitx_dev *hdev);
 bool hdmitx21_find_vendor_shield_hdr(unsigned char *edid_buf);
 bool hdmitx21_find_vendor_scan_non_std(unsigned char *edid_buf);
 /* the hdmitx output limits to 1080p */
@@ -199,6 +202,10 @@ enum hdmi_vic hdmitx21_get_prefer_vic(struct hdmitx_dev *hdev, enum hdmi_vic vic
 enum hdmi_picture_aspect hdmitx_mode_get_vic_aspect_ratio(enum hdmi_vic vic);
 enum hdmi_scan_mode hdmitx_check_scan_info(struct rx_cap *prxcap,
 		enum hdmi_scan_mode val, enum hdmi_vic vic);
+
+int hdmitx_hw_validate_mode(u32 vic, u32 max_refreshrate);
+bool hdmitx_edid_validate_mode(struct rx_cap *rxcap, u32 vic);
+int hdmitx_common_validate_vic(struct hdmitx_dev *hdev, u32 vic);
 
 #undef printk
 #define printk printf

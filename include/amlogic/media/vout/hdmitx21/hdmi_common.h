@@ -319,6 +319,12 @@ enum hdmi_phy_para {
 #define HDMI_INFOFRAME_EMP_VRR_DSC ((HDMI_INFOFRAME_TYPE_EMP << 8) | (EMP_TYPE_DSC))
 #define HDMI_INFOFRAME_EMP_VRR_DHDR ((HDMI_INFOFRAME_TYPE_EMP << 8) | (EMP_TYPE_DHDR))
 
+enum vrr_types_e {
+	QMS_VRR_SUP = 1,
+	GAMING_VRR_SUP = 2,
+	UI_VRR_SUP = 4,
+};
+
 enum vrr_type {
 	T_VRR_NONE,
 	T_VRR_GAME,
@@ -847,10 +853,11 @@ struct rx_cap {
 	unsigned int edid_check;
 };
 
+#define MAX_VRR_MODE_GROUP 12
 #define DRM_DISPLAY_MODE_LEN     32
 #define MAX_QMS_GROUP_NUM 8
 
-struct drm_vrr_mode_group {
+struct hdmitx_vrr_mode_group {
 	__u32 brr_vic; /* brr vic for hdmitx */
 	__u32 width;
 	__u32 height;
@@ -866,6 +873,7 @@ struct drm_vrr_mode_group {
 
 	__u32 brr;
 	char modename[DRM_DISPLAY_MODE_LEN];
+	u32 reserv[16];
 };
 
 enum color_attr_type {

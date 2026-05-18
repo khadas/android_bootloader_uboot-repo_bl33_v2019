@@ -128,6 +128,8 @@ static void hdmi_hwp_init(void)
 }
 
 static struct hdmi_support_mode gxbb_modes[] = {
+	{HDMI_114_3840x2160p48_16x9, "2160p48hz", 1},
+	{HDMI_111_1920x1080p48_16x9, "1080p48hz", 0},
 	{HDMI_97_3840x2160p60_16x9, "2160p60hz", 0},
 	{HDMI_96_3840x2160p50_16x9, "2160p50hz", 0},
 	{HDMI_95_3840x2160p30_16x9, "2160p30hz", 0},
@@ -302,6 +304,18 @@ static void hdmitx_load_dts_config(struct hdmitx_dev *hdev)
 	}
 
 	printf("tx_max_frl_rate: %d\n", hdev->tx_max_frl_rate);
+
+	hdev->max_refreshrate = 60;
+	propdata = (char *)fdt_getprop(dt_blob, node, "max_refreshrate", NULL);
+	if (propdata) {
+		u32 max_refreshrate = be32_to_cpup((u32 *)propdata);
+
+		if (max_refreshrate > 120)
+			printf("wrong max_refreshrate %d\n", max_refreshrate);
+		else
+			hdev->max_refreshrate = max_refreshrate;
+	}
+	printf("max_refreshrate: %d\n", hdev->max_refreshrate);
 
 	hdev->vend_name = (char *)fdt_getprop(dt_blob, node, "vendor_name", NULL);
 	hdev->prod_desc = (char *)fdt_getprop(dt_blob, node, "product_desc", NULL);
@@ -1506,14 +1520,6 @@ void hdmitx21_set(struct hdmitx_dev *hdev)
 	memcpy(checksum, hdev->RXCap.checksum, 10);
 	checksum[10] = '\0';
 	env_set("hdmichecksum", (const char *)checksum);
-	if (hdev->qms_en) {
-		const struct hdmi_timing *t = NULL;
-
-		/* if current mode is BRR, then set the environment as BRR name */
-		t = hdmitx21_gettiming_from_vic(hdev->brr_vic);
-		if (t)
-			env_set("outputmode", t->sname ? t->sname : t->name);
-	}
 }
 
 static void hdmitx_set_frlrate_none(struct hdmitx_dev *hdev)
@@ -2660,6 +2666,58 @@ void get_hdmi_efuse(struct hdmitx_dev *hdev)
 	}
 }
 #endif
+
+bool soc_resolution_limited(const struct hdmi_timing *timing, u32 res_v)
+{
+	if (!timing)
+		return 0;
+
+	if (timing->v_active > res_v)
+		return 0;
+	return 1;
+}
+
+bool soc_freshrate_limited(const struct hdmi_timing *timing, u32 vsync)
+{
+	if (!timing)
+		return 0;
+
+	if (timing->v_freq / 1000 > vsync)
+		return 0;
+	return 1;
+}
+
+/* VIC is supported by SOC/IP level */
+int hdmitx_hw_validate_mode(u32 vic, u32 max_refreshrate)
+{
+	int ret = 0;
+	const struct hdmi_timing *timing;
+	struct hdmitx_dev *hdev = get_hdmitx21_device();
+
+	/* hdmitx21 VESA mode is not supported yet */
+	if (vic == HDMI_0_UNKNOWN || vic > HDMI_VIC_END)
+		return -EINVAL;
+
+	timing = hdmitx21_gettiming_from_vic(vic);
+	if (!timing)
+		return -EINVAL;
+
+	switch (hdev->chip_type) {
+	case MESON_CPU_ID_S5:
+		/* for S5, the MAX capabilities are 8K60, and 4k120, and below */
+		ret = (soc_resolution_limited(timing, 4320) && soc_freshrate_limited(timing, 60)) ||
+		       (soc_resolution_limited(timing, 2160) &&
+				soc_freshrate_limited(timing, max_refreshrate));
+		break;
+	default:
+		ret = (soc_resolution_limited(timing, 2160) && soc_freshrate_limited(timing, 60)) ||
+		       (soc_resolution_limited(timing, 1080) &&
+				soc_freshrate_limited(timing, max_refreshrate));
+		break;
+	}
+
+	return (ret == 1) ? 0 : -EINVAL;
+}
 
 u32 hdmitx21_check_frac_rate(struct hdmitx_dev *hdev)
 {

@@ -1386,14 +1386,22 @@ static void get_best_color_attr(struct input_hdmi_data *hdmi_data,
 	int i;
 	struct hdmitx_dev *hdev = NULL;
 
+	char brr_mode[MODE_LEN] = {0};
+
 	if (!hdmi_data || !outputmode || !colorattribute)
 		return;
 
-	hdev = container_of(hdmi_data->prxcap,
-		struct hdmitx_dev, RXCap);
+	hdev = container_of(hdmi_data->prxcap, struct hdmitx_dev, RXCap);
+
+	/*
+	 * if read /sys/class/amhdmitx/amhdmitx0/dc_cap is NULL
+	 * use default color format(444 8bit)
+	 */
+	find_brr_mode(outputmode, brr_mode, sizeof(brr_mode));
+	printf("current mode:[%s]  brr_mode:[%s]\n", outputmode, brr_mode);
 
 	/* filter some color value options, aimed at some modes. */
-	if (is_support_420_mode(outputmode)) {
+	if (is_support_420_mode(brr_mode)) {
 		if (is_low_powermode()) {
 			color_list = COLOR_ATTRIBUTE_LIST3;
 			length = ARRAY_SIZE(COLOR_ATTRIBUTE_LIST3);
@@ -1657,10 +1665,14 @@ static int meson_mode_support_mode(struct input_hdmi_data *hdmi_data,
 	if (type == HDR10_PRIORITY) {
 		int length = 0;
 		const char **color_list = NULL;
+		char brr_mode[MODE_LEN] = {0};
+
+		find_brr_mode(mode, brr_mode, sizeof(brr_mode));
+
 		/*
 		 * 1. select the color format table for different resolution
 		 */
-		if (is_support_420_mode(mode)) {
+		if (is_support_420_mode(brr_mode)) {
 			/*
 			 * resolution support 420 case
 			 */
@@ -1677,7 +1689,7 @@ static int meson_mode_support_mode(struct input_hdmi_data *hdmi_data,
 			/*
 			 * check resolution+color format support or not base driver edid
 			 */
-			if (hdmitx_chk_mode_attr_sup(hdmi_data, mode, color_list[i])) {
+			if (mode_support_check(mode, color_list[i], hdmi_data)) {
 				printf("support current mode:[%s], color format:[%s]\n",
 					mode, color_list[i]);
 				ret = 0;
@@ -1706,8 +1718,6 @@ bool hdr_scene_process(struct input_hdmi_data *hdmi_data,
 {
 	bool find = false;
 	char colorattribute[MODE_LEN] = {0};
-	const char **colorList = NULL;
-	int colorList_length = 0;
 	int j = 0;
 	bool need_best_mode_policy = false;
 	bool is_best_color = is_best_color_space();
@@ -1781,8 +1791,8 @@ bool hdr_scene_process(struct input_hdmi_data *hdmi_data,
 			 * check color space base resolution support or not
 			 * if not support, choose prefer color space base resolution
 			 */
-			if (hdmitx_chk_mode_attr_sup(hdmi_data, output_info->final_displaymode,
-				hdmi_data->ubootenv_colorattribute)) {
+			if (mode_support_check(output_info->final_displaymode,
+				hdmi_data->ubootenv_colorattribute, hdmi_data)) {
 				printf("support current mode:[%s], deep color:[%s]\n",
 					output_info->final_displaymode,
 					hdmi_data->ubootenv_colorattribute);
@@ -1801,29 +1811,38 @@ bool hdr_scene_process(struct input_hdmi_data *hdmi_data,
 			printf("%s not find mode support hdr\n", __func__);
 		}
 	} else if (is_best_color) {
+		/*
+		 * best resolution policy disable and best color space enable case
+		 */
+		const char **color_list = NULL;
+		int color_list_len   = 0;
+		char brr_mode[MODE_LEN] = {0};
+
+		find_brr_mode(hdmi_data->ubootenv_hdmimode, brr_mode, sizeof(brr_mode));
+
 		/* case3: is_best_mode is disabled, use user selected mode */
-		if (is_support_420_mode(hdmi_data->ubootenv_hdmimode)) {
+		if (is_support_420_mode(brr_mode)) {
 			//2160p50hz 2160p60hz 3840x2160p60hz 3840x2160p50hz case
 			//use 4k color format table
-			colorList = COLOR_ATTRIBUTE_LIST1;
-			colorList_length = ARRAY_SIZE(COLOR_ATTRIBUTE_LIST1);
+			color_list = COLOR_ATTRIBUTE_LIST1;
+			color_list_len = ARRAY_SIZE(COLOR_ATTRIBUTE_LIST1);
 		} else {
 			//except 2160p60hz 2160p50hz 3840x2160p60hz 3840x2160p60hz case
 			//use non-4k color format table
-			colorList = COLOR_ATTRIBUTE_LIST2;
-			colorList_length = ARRAY_SIZE(COLOR_ATTRIBUTE_LIST2);
+			color_list = COLOR_ATTRIBUTE_LIST2;
+			color_list_len = ARRAY_SIZE(COLOR_ATTRIBUTE_LIST2);
 		}
 
-		for (j = 0; j < colorList_length; j++) {
+		for (j = 0; j < color_list_len; j++) {
 			memset(colorattribute, 0, sizeof(colorattribute));
-			strncpy(colorattribute, colorList[j], MODE_LEN - 1);
-			if (hdmitx_chk_mode_attr_sup(hdmi_data,
-				hdmi_data->ubootenv_hdmimode, colorattribute)) {
+			strncpy(colorattribute, color_list[j], MODE_LEN - 1);
+			if (mode_support_check(hdmi_data->ubootenv_hdmimode,
+			    colorattribute, hdmi_data)) {
 				printf("%s mode:[%s], deep color:[%s]\n",
-					__func__, hdmi_data->ubootenv_hdmimode, colorList[j]);
+					__func__, hdmi_data->ubootenv_hdmimode, color_list[j]);
 				strcpy(output_info->final_displaymode,
 					hdmi_data->ubootenv_hdmimode);
-				strcpy(output_info->final_deepcolor, colorList[j]);
+				strcpy(output_info->final_deepcolor, color_list[j]);
 				find = true;
 				break;
 			}
@@ -1831,8 +1850,8 @@ bool hdr_scene_process(struct input_hdmi_data *hdmi_data,
 		need_frac_check = !find;
 	} else {
 		/* case4: neither best mode/color_space is enabled, use user selected mode/cs */
-		if (hdmitx_chk_mode_attr_sup(hdmi_data, hdmi_data->ubootenv_hdmimode,
-			hdmi_data->ubootenv_colorattribute)) {
+		if (mode_support_check(hdmi_data->ubootenv_hdmimode,
+		    hdmi_data->ubootenv_colorattribute, hdmi_data)) {
 			printf("support current mode:[%s], deep color:[%s]\n",
 				hdmi_data->ubootenv_hdmimode, hdmi_data->ubootenv_colorattribute);
 			strcpy(output_info->final_displaymode, hdmi_data->ubootenv_hdmimode);

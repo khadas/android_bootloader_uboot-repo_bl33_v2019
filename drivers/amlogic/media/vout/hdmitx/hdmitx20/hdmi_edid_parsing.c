@@ -1681,6 +1681,23 @@ bool hdmitx_edid_check_valid_mode(struct hdmitx_dev *hdev,
 	return valid;
 }
 
+/*
+ * uboot cannot be executed temporarily, it is just to synchronize the code
+ * compilation pass, and then make modifications when it is used later.
+ */
+bool find_brr_mode(const char *mode, char *outputmode, int outputmode_size)
+{
+	if (!mode || !outputmode) {
+		printf("%s invalid args\n", __func__);
+		return false;
+	}
+	if (outputmode_size - 1 <= 0)
+		outputmode_size = 1;
+/* QMS is not applied for hdmi20 devices */
+	strncpy(outputmode, mode, outputmode_size - 1);
+	return false;
+}
+
 bool mode_support_check(const char *mode, const char *color, hdmi_data_t *hdmi_data)
 {
 	struct hdmitx_dev *hdev = NULL;

@@ -395,6 +395,7 @@
 			compatible = "amlogic, amhdmitx-s5";
 			status = "okay";
 			res_1080p = <0>;
+			max_refreshrate = <120>; /* the max freshrate of S5 is upto 120hz */
 			/* below may re-defined in customer dts file */
 			vendor_name = "CUS_NAME"; /* Max 8 bytes */
 			product_desc = "CUS_PRODUCT"; /* Max 16 bytes */

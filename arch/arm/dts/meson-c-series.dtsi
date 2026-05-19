@@ -52,6 +52,7 @@
 #include <dt-bindings/pwm/pwm.h>
 #include <dt-bindings/pwm/meson.h>
 #include <dt-bindings/clock/c1-clkc.h>
+#include <dt-bindings/input/meson_rc.h>
 
 / {
 	interrupt-parent = <&gic>;
@@ -281,13 +282,6 @@
 				status = "disabled";
 			};
 
-			ir: ir@8040 {
-				compatible = "amlogic,meson-gx-ir", "amlogic,meson-gxbb-ir";
-				reg = <0x0 0x8040 0x0 0x40>;
-				interrupts = <GIC_SPI 196 IRQ_TYPE_EDGE_RISING>;
-				status = "disabled";
-			};
-
 			reset: reset-controller@1000 {
 				compatible = "amlogic,meson-gx-reset", "amlogic,meson-gxbb-reset";
 				reg = <0x0 0x01000 0x0 0x1000>;
@@ -358,6 +352,14 @@
 				pinctrl-1=<&jtag_b_pins>;
 				pinctrl-2=<&swd_a_pins>;
 			};
+		};
+
+		ir: meson-ir {
+			compatible = "amlogic, meson-ir";
+			reg = <0x0 0xfe001040 0x00 0x44>, /*Multi-format IR controller*/
+			      <0x0 0xfe001000 0x00 0x20>; /*Legacy IR controller*/
+			protocol = <REMOTE_TYPE_NEC>;
+			status = "disabled";
 		};
 
 		periphs: periphs@ff634000 {

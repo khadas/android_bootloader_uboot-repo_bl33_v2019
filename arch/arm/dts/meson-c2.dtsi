@@ -226,6 +226,14 @@
 };
 
 &pinctrl_periphs {
+	remote_input_ao_pins:remote_input_ao_pins {
+		mux {
+			groups = "ir_in_d5";
+			function = "ir_in";
+			bias-disable;
+		};
+	};
+
 	jtag_a_pins:jtag_a_pin {
 		mux {
 			groups = "jtag_a_clk",

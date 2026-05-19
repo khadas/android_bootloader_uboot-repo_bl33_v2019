@@ -310,6 +310,14 @@
 };
 
 &pinctrl_aobus {
+	remote_input_ao_pins:remote_input_ao_pins {
+		mux {
+			groups = "remote_input_ao";
+			function = "remote_input_ao";
+			bias-disable;
+		};
+	};
+
 	jtag_a_pins:jtag_a_pin {
 		mux {
 			groups = "jtag_a_clk",

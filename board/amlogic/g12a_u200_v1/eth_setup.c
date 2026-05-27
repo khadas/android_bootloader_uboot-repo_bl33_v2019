@@ -21,7 +21,7 @@ struct eth_board_socket* eth_board_setup(char *name){
 	if (NULL == new_board) return NULL;
 	if (name != NULL) {
 		new_board->name=(char*)malloc(strlen(name)+1);
-		strncpy(new_board->name,name,strlen(name));
+		strcpy(new_board->name, name);
 	}else{
 		new_board->name="gxb";
 	}

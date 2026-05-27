@@ -411,7 +411,7 @@ static void add_eth_mac_address(zbi_header_t *zbi)
 		goto failed;
 
 	for (i = 0; i < 6; i++) {
-		unsigned left, right;
+		uint8_t left, right;
 
 		left = hex_digit(*str++);
 		right = hex_digit(*str++);

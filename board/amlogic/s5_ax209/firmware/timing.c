@@ -5111,6 +5111,13 @@ __attribute__ ((section(".misc_param"))) = {
 	 */
 	{ UART_B_WFIFO, 0, 0xffffffff, 0, 1, 0 },
 #endif
+	/* for wifi: pull up wifi-en bt-en chip-en in u-boot */
+	/* GPIOX bank pull-up */
+	{ PADCTRL_GPIOX_PULL_UP, 0xffffffff, 0xffffffff, 0, 0, 0 },
+	{ PADCTRL_GPIOX_PULL_EN, 0xffffffff, 0xffffffff, 0, 0, 0 },
+	/* GPIOX_6/GPIOX_17 output high */
+	{ PADCTRL_GPIOX_O,   1 << 17 | 1 << 6, 1 << 17 | 1 << 6, 0, 0, 0 },
+	{ PADCTRL_GPIOX_OEN, 0, 1 << 17 | 1 << 6, 0, 0, 0 },
 };
 
 #define DEV_FIP_SIZE 0x300000

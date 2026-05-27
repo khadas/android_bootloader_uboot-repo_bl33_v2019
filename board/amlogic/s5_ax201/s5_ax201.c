@@ -197,6 +197,7 @@ int board_late_init(void)
 	PUSH_TIME_TE("vpu vpp init", BL33_VPUVPP_INIT_e);
 
 	aml_board_late_init_tail(NULL);
+	run_command("gpio c GPIOX_5", 0);
 	return 0;
 }
 

@@ -352,7 +352,8 @@ int meson_secure_pll_set_parm_rate(struct meson_clk_pll_data *pll, char * const 
 int meson_secure_pll_set_rate(struct meson_clk_pll_data *pll, unsigned long rate)
 {
 	struct arm_smccc_res res;
-	unsigned int enabled, m, n, od, ret = 0;
+	unsigned int enabled, m, n, od;
+	int ret;
 
 	if (PARENT_RATE == 0 || rate == 0)
 		return -EINVAL;
@@ -440,13 +441,14 @@ int meson_pll_set_one_rate(struct meson_clk_pll_data *pll, unsigned long rate)
 
 int meson_pll_set_rate(struct meson_clk_pll_data *pll, unsigned long rate)
 {
-	unsigned int enabled, m, n, frac = 0, od, i, ret, val;
+	unsigned int enabled, m, n, frac = 0, od, i, val;
 	struct parm *pm = &pll->m;
 	struct parm *pn = &pll->n;
 	struct parm *pod = &pll->od;
 	struct parm *pfrac = &pll->frac;
 	struct parm *pth = &pll->th;
 	const struct reg_sequence *init_regs = pll->init_regs;
+	int ret;
 
 	if (PARENT_RATE == 0 || rate == 0) {
 		printf("%s, target rate is invalid\n", __func__);

@@ -125,6 +125,7 @@
 				"hdmirx init ${port_map} ${edid_14_dir}; "\
 			"fi;"\
 		"fi;"\
+	"\0"\
 	"storeargs="\
 		"get_bootloaderversion;" \
 		"run storeargs_base;"\

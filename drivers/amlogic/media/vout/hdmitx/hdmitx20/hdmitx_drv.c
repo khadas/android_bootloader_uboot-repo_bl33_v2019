@@ -887,14 +887,12 @@ static void set_aud_acr_pkt(struct hdmitx_dev *hdev)
 	unsigned int data32;
 	unsigned int aud_n_para;
 	u32 char_rate = 0;
-	struct hdmi_format_para *para = hdev->para;
+	struct hdmi_format_para *para = NULL;
 	int cd = 4;
 
-	if (!hdev)
+	if (!hdev || !hdev->para)
 		return;
 	para = hdev->para;
-	if (!para)
-		return;
 
 	/* if current mode is 59.94hz not 60hz, char_rate will shift down 0.1% */
 	char_rate = para->timing.pixel_freq;
@@ -3844,7 +3842,7 @@ void get_hdmi_efuse(struct hdmitx_dev *hdev)
 		efuse_field_name = efuse_name_table[i];
 		rc = efuse_obj_read(EFUSE_OBJ_EFUSE_DATA, efuse_field_name, buff, &bufflen);
 		if (rc == EFUSE_OBJ_SUCCESS) {
-			strncpy(efuse_field.name, efuse_field_name, sizeof(efuse_field.name) - 1);
+			strlcpy(efuse_field.name, efuse_field_name, sizeof(efuse_field.name));
 			memcpy(efuse_field.data, buff, bufflen);
 			efuse_field.size = bufflen;
 
@@ -3885,9 +3883,7 @@ u32 hdmitx_check_frac_rate(struct hdmitx_dev *hdev)
 	u32 frac_rate = 0;
 	char ext_name[32];
 
-	memset(ext_name, 0, sizeof(ext_name));
-	if (hdev->para->ext_name)
-		memcpy(ext_name, hdev->para->ext_name, sizeof(ext_name));
+	strlcpy(ext_name, hdev->para->ext_name, sizeof(ext_name));
 	frac_rate_str = env_get("frac_rate_policy");
 	user_hdmimode = env_get("hdmimode");
 	/*

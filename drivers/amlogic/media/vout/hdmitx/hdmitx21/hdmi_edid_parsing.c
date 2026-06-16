@@ -929,6 +929,7 @@ static void edid_parse_descriptor(struct rx_cap *prxcap,
 
 	// the first must be DTD,
 	edid_dtd_parsing(prxcap, &edid_buf[idx]);
+	memset(&t, 0, sizeof(struct vesa_standard_timing));
 	edid_descriptor_pmt(prxcap, &t, &edid_buf[idx]);
 
 	do {
@@ -2390,14 +2391,14 @@ bool find_brr_mode(const char *mode, char *outputmode, int outputmode_size)
 	}
 
 	if (!(env_qms_en && progressive_mode && rx_qms_cap)) {
-		strncpy(outputmode, mode, outputmode_size - 1);
+		strlcpy(outputmode, mode, outputmode_size);
 		printf("hdmitx: qms: env %d mode %d rx_qms %d\n",
 			env_qms_en, progressive_mode, rx_qms_cap);
 		return false;
 	}
 	tfr_timing = hdmitx21_gettiming_from_name(mode);
 	if (!tfr_timing) {
-		strncpy(outputmode, mode, outputmode_size - 1);
+		strlcpy(outputmode, mode, outputmode_size);
 		printf("hdmitx: qms: not find timing of %s\n", mode);
 		return false;
 	}
@@ -2405,13 +2406,13 @@ bool find_brr_mode(const char *mode, char *outputmode, int outputmode_size)
 	brr_timing = hdmitx21_gettiming_from_vic(qms_brr_vic);
 	brr_mode = brr_timing->sname ? brr_timing->sname : brr_timing->name;
 	if (brr_timing->v_freq < tfr_timing->v_freq) {
-		strncpy(outputmode, mode, outputmode_size - 1);
+		strlcpy(outputmode, mode, outputmode_size);
 		printf("hdmitx: qms: tfr %s larger than brr %s\n",
 			tfr_timing->sname ? tfr_timing->sname : tfr_timing->name, brr_mode);
 		return false;
 	}
 	printf("hdmitx: qms: the brr mode of %s is %s\n", mode, brr_mode);
-	strncpy(outputmode, brr_mode, outputmode_size - 1);
+	strlcpy(outputmode, brr_mode, outputmode_size);
 	return true;
 }
 
@@ -2601,7 +2602,7 @@ bool hdmitx_edid_validate_mode(struct rx_cap *rxcap, u32 vic)
 	int i = 0;
 	bool edid_matched = false;
 
-	if (!rxcap || vic >= HDMITX_VESA_OFFSET)
+	if (!rxcap)
 		return false;
 
 	if (vic < HDMITX_VESA_OFFSET) {

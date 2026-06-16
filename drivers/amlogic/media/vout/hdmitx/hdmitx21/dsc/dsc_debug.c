@@ -420,13 +420,13 @@ static inline void dsc_dump_regs(struct aml_dsc_drv_s *dsc_drv)
 static inline void set_dsc_pps_data(struct aml_dsc_drv_s *dsc_drv, char *const parm[])
 {
 	struct dsc_pps_data_s *pps_data = &dsc_drv->pps_data;
-	int temp = 0;
+	unsigned int temp = 0;
 	char *ptr;
 
 	if (!strcmp(parm[1], "color_format")) {
 		if (parm[2]) {
 			temp = strtoul(parm[2], &ptr, 10);
-			if (temp >= 0 && temp <= 3) {
+			if (temp <= 3) {
 				dsc_drv->dsc_debug.manual_set_select |= MANUAL_COLOR_FORMAT;
 				dsc_drv->color_format = temp;
 			} else {
@@ -548,7 +548,7 @@ static inline void set_dsc_pps_data(struct aml_dsc_drv_s *dsc_drv, char *const p
 
 static inline void set_dsc_tmg_ctrl(struct aml_dsc_drv_s *dsc_drv, char *const parm[])
 {
-	int temp = 0;
+	unsigned int temp = 0;
 	char *ptr;
 
 	if (parm[1]) {
@@ -674,7 +674,7 @@ static inline void set_dsc_tmg_ctrl(struct aml_dsc_drv_s *dsc_drv, char *const p
 
 static inline void set_vpu_bist_tmg_ctrl(struct aml_dsc_drv_s *dsc_drv, char *const parm[])
 {
-	int temp = 0;
+	unsigned int temp = 0;
 	char *ptr;
 
 	if (parm[1]) {
@@ -805,7 +805,7 @@ static inline void set_vpu_bist_tmg_ctrl(struct aml_dsc_drv_s *dsc_drv, char *co
 
 static inline void set_vpu_video_tmg_ctrl(struct aml_dsc_drv_s *dsc_drv, char *const parm[])
 {
-	int temp = 0;
+	unsigned int temp = 0;
 	char *ptr;
 
 	if (parm[1]) {

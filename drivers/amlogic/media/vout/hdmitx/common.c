@@ -172,21 +172,21 @@ void hdmi_mode_frac_preprocess(void)
 		(outputmode2 && is_mode_name_frac(outputmode2)) ||
 		(outputmode3 && is_mode_name_frac(outputmode3))) {
 		if (hdmimode && is_mode_name_frac(hdmimode))
-			strncpy(tmp_hdmimode, hdmimode, sizeof(tmp_hdmimode));
+			strlcpy(tmp_hdmimode, hdmimode, sizeof(tmp_hdmimode));
 
 		/* The outputmode must be saved based on the value of connectorX_type */
 		if (env_get("connector0_type") &&
 			is_valid_hdmi(env_get("connector0_type"))) {
 			if (outputmode && is_mode_name_frac(outputmode))
-				strncpy(tmp_outputmode, outputmode, sizeof(tmp_outputmode));
+				strlcpy(tmp_outputmode, outputmode, sizeof(tmp_outputmode));
 		} else if (env_get("connector1_type") &&
 			is_valid_hdmi(env_get("connector1_type"))) {
 			if (outputmode2 && is_mode_name_frac(outputmode2))
-				strncpy(tmp_outputmode2, outputmode2, sizeof(tmp_outputmode2));
+				strlcpy(tmp_outputmode2, outputmode2, sizeof(tmp_outputmode2));
 		} else if (env_get("connector2_type") &&
 			is_valid_hdmi(env_get("connector2_type"))) {
 			if (outputmode3 && is_mode_name_frac(outputmode3))
-				strncpy(tmp_outputmode3, outputmode3, sizeof(tmp_outputmode3));
+				strlcpy(tmp_outputmode3, outputmode3, sizeof(tmp_outputmode3));
 		} else {
 			pr_info("no config connectorX_type, no check frac\n");
 		}

@@ -1547,7 +1547,7 @@ static int _do_get_parse_edid(cmd_tbl_t *cmdtp, int flag, int argc, char *const 
 	if (is_mode_name_frac(sel_hdmimode))
 		convert_name_frac2int(sel_hdmimode, tmp_sel_hdmimode);
 	else
-		strncpy(tmp_sel_hdmimode, sel_hdmimode, MODE_LEN - 1);
+		strlcpy(tmp_sel_hdmimode, sel_hdmimode, sizeof(tmp_sel_hdmimode));
 	hdev->para = hdmitx21_get_fmtpara(tmp_sel_hdmimode, env_get("colorattribute"));
 	hdev->vic = hdev->para->timing.vic;
 	/*

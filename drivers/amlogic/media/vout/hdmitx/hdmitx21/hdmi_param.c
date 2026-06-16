@@ -151,7 +151,7 @@ static bool _tst_fmt_name(struct hdmi_format_para *para,
 	if (is_mode_name_frac(name))
 		convert_name_frac2int(name, tmp_mode);
 	else
-		strncpy(tmp_mode, name, MODE_LEN - 1);
+		strlcpy(tmp_mode, name, sizeof(tmp_mode));
 
 	/* check sname first */
 	for (i = 0; i < hdmitx21_timing_size(); i++) {

@@ -1694,7 +1694,7 @@ bool find_brr_mode(const char *mode, char *outputmode, int outputmode_size)
 	if (outputmode_size - 1 <= 0)
 		outputmode_size = 1;
 /* QMS is not applied for hdmi20 devices */
-	strncpy(outputmode, mode, outputmode_size - 1);
+	strlcpy(outputmode, mode, outputmode_size);
 	return false;
 }
 

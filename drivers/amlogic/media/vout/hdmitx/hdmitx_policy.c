@@ -685,13 +685,13 @@ int get_hdr_strategy_priority(void)
 {
 	unsigned int hdr_strategy_priority = 0;
 
-	hdr_strategy_priority = env_get_ulong("hdr_priority", 10, ~0UL);
+	hdr_strategy_priority = env_get_ulong("hdr_priority", 10, 0xffffffff);
 	return (int)hdr_strategy_priority;
 }
 
 static int get_hdr_priority(void)
 {
-	unsigned int hdr_priority = get_hdr_strategy_priority();
+	int hdr_priority = get_hdr_strategy_priority();
 	hdr_priority_e value = DOLBY_VISION_PRIORITY;
 
 	if (hdr_priority != -1) {
@@ -1244,7 +1244,7 @@ static bool hdmi_sink_disp_mode_sup(struct input_hdmi_data *hdmi_data, const cha
 	if (is_mode_name_frac(disp_mode))
 		convert_name_frac2int(disp_mode, tmp_mode);
 	else
-		strncpy(tmp_mode, disp_mode, MODE_LEN - 1);
+		strlcpy(tmp_mode, disp_mode, sizeof(tmp_mode));
 
 	vic = hdmitx_edid_vic_tab_map_vic(tmp_mode);
 
@@ -1465,10 +1465,10 @@ static void get_hdmi_colorattribute(struct input_hdmi_data *hdmi_data,
 	/* use ubootenv.var.colorattribute when best color space policy is disable */
 	/* will check resolution + color format be support TV EDID */
 	if (!is_best_color_space()) {
-		strncpy(temp_mode, outputmode, MODE_LEN - 1);
+		strlcpy(temp_mode, outputmode, sizeof(temp_mode));
 		if (mode_support_check(temp_mode, hdmi_data->ubootenv_colorattribute, hdmi_data))
-			strcpy(colorattribute,
-			       hdmi_data->ubootenv_colorattribute);
+			strlcpy(colorattribute, hdmi_data->ubootenv_colorattribute,
+				sizeof(hdmi_data->ubootenv_colorattribute));
 		else
 			get_best_color_attr(hdmi_data, outputmode,
 					    colorattribute);
@@ -1550,14 +1550,15 @@ static bool is_support_4k60hdr(struct input_hdmi_data *hdmi_data,
 
 	for (j = 0; j < resolutionList_length; j++) {
 		for (i = 0; i < colorList_length; i++) {
-			if (mode_support_check(resolution_list[j], HDR_4K_COLOR_ATTRIBUTE_LIST[i],
-				hdmi_data)) {
+			const char *list = HDR_4K_COLOR_ATTRIBUTE_LIST[i];
+
+			if (mode_support_check(resolution_list[j], list, hdmi_data)) {
 				printf("%s mode:[%s], deep color:[%s]\n",
-					__func__, resolution_list[j], HDR_4K_COLOR_ATTRIBUTE_LIST[i]);
-				strcpy(output_info->final_deepcolor,
-					HDR_4K_COLOR_ATTRIBUTE_LIST[i]);
-				strcpy(output_info->final_displaymode,
-					resolution_list[j]);
+					__func__, resolution_list[j], list);
+				strlcpy(output_info->final_deepcolor, list,
+					sizeof(output_info->final_deepcolor));
+				strlcpy(output_info->final_displaymode, resolution_list[j],
+					sizeof(output_info->final_displaymode));
 				return true;
 			}
 		}
@@ -1593,16 +1594,15 @@ static bool is_support_non4k_hdr(struct input_hdmi_data *hdmi_data,
 
 	for (j = 0; j < resolutionList_length; j++) {
 		for (i = 0; i < colorList_length; i++) {
-			if (mode_support_check(resolution_list[j],
-				HDR_NON4K_COLOR_ATTRIBUTE_LIST[i],
-				hdmi_data)) {
+			const char *list = HDR_NON4K_COLOR_ATTRIBUTE_LIST[i];
+
+			if (mode_support_check(resolution_list[j], list, hdmi_data)) {
 				printf("%s mode:[%s], deep color:[%s]\n",
-				__func__, resolution_list[j],
-				HDR_NON4K_COLOR_ATTRIBUTE_LIST[i]);
-				strcpy(output_info->final_deepcolor,
-					HDR_NON4K_COLOR_ATTRIBUTE_LIST[i]);
-				strcpy(output_info->final_displaymode,
-					resolution_list[j]);
+					__func__, resolution_list[j], list);
+				strlcpy(output_info->final_deepcolor, list,
+					sizeof(output_info->final_deepcolor));
+				strlcpy(output_info->final_displaymode, resolution_list[j],
+					sizeof(output_info->final_displaymode));
 				return true;
 			}
 		}
@@ -1835,7 +1835,7 @@ bool hdr_scene_process(struct input_hdmi_data *hdmi_data,
 
 		for (j = 0; j < color_list_len; j++) {
 			memset(colorattribute, 0, sizeof(colorattribute));
-			strncpy(colorattribute, color_list[j], MODE_LEN - 1);
+			strlcpy(colorattribute, color_list[j], sizeof(colorattribute));
 			if (mode_support_check(hdmi_data->ubootenv_hdmimode,
 			    colorattribute, hdmi_data)) {
 				printf("%s mode:[%s], deep color:[%s]\n",

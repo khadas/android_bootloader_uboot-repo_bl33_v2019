@@ -2471,7 +2471,7 @@ void hdmitx_sync_input_vpp_info(void)
 	u8 in_color_space = 0;
 	u8 out_colorimetry = 0;
 	u8 out_color_range = 0;
-	u8 val = 0;
+	u16 val = 0;
 
 	if (!info)
 		return;
@@ -2634,7 +2634,7 @@ void get_hdmi_efuse(struct hdmitx_dev *hdev)
 		efuse_field_name = efuse_name_table[i];
 		rc = efuse_obj_read(EFUSE_OBJ_EFUSE_DATA, efuse_field_name, buff, &bufflen);
 		if (rc == EFUSE_OBJ_SUCCESS) {
-			strncpy(efuse_field.name, efuse_field_name, sizeof(efuse_field.name) - 1);
+			strlcpy(efuse_field.name, efuse_field_name, sizeof(efuse_field.name));
 			memcpy(efuse_field.data, buff, bufflen);
 			efuse_field.size = bufflen;
 

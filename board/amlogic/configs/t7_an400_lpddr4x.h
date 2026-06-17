@@ -370,9 +370,9 @@
 
 
 #define CONFIG_PREBOOT  \
+	"run upgrade_key;" \
 	"run upgrade_check;"\
 	"run storeargs;"\
-	"run upgrade_key;" \
 	"bcb uboot-command;" \
 	"run switch_bootmode;" \
 	"run reset_suspend;"

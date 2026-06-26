@@ -61,10 +61,10 @@ u32 crc32_table[256] = {
 u32 get_crc32(const void *data, size_t data_size)
 {
 	const u8 *p = (u8 *)data;
-	u32 crc = 0xFFFFFFFF;
+	u32 crc = 0xFFFFFFFFU;
 
 	while (data_size) {
-		crc = (crc << 8) ^ crc32_table[((crc >> 24) ^ *p) & 0xff];
+		crc = ((crc << 8) & 0xFFFFFFFFU) ^ crc32_table[((crc >> 24) ^ *p) & 0xffU];
 		p++;
 		data_size--;
 	}

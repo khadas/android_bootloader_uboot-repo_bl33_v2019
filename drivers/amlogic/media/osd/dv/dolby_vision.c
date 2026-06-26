@@ -122,10 +122,10 @@ static bool efuse_mode;
 #define MAX_PARAM   8
 
 #ifndef REG_BASE_VCBUS
-#define REG_BASE_VCBUS                  (0xFF900000L)
+#define REG_BASE_VCBUS                  (0xFF900000UL)
 #endif
-#define REG_BASE_VCBUS_SC2                 (0xFF000000L)
-#define REG_BASE_VCBUS_S5                  (0xFF800000L)
+#define REG_BASE_VCBUS_SC2                 (0xFF000000UL)
+#define REG_BASE_VCBUS_S5                  (0xFF800000UL)
 
 #define REG_OFFSET_VCBUS(reg)           ((reg << 2))
 #define REG_ADDR_VCBUS(reg)             (REG_BASE_VCBUS + REG_OFFSET_VCBUS(reg))
@@ -976,8 +976,8 @@ static int dolby_core2_set(
 	int dolby_enable,
 	int lut_endian)
 {
-	uint32_t count;
-	int i;
+	uint32_t count = 0;
+	uint32_t i = 0;
 	uint32_t bypass_flag = 0;
 	uint32_t fb_height = 0;
 	char *fb_h = NULL;
@@ -1897,8 +1897,9 @@ void dolby_vision_process(void)
 	/* so we add another cmd to send this hdmi package solely*/
 }
 void dolbyvision_dump_setting() {
-	int i;
-	uint32_t *p;
+	uint32_t i = 0;
+	uint32_t *p = NULL;
+
 	if (!is_dolby_enable()) {
 		printf("dv is disabled\n");
 		return;

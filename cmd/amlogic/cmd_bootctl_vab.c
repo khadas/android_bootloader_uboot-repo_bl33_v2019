@@ -1041,8 +1041,13 @@ static int do_GetValidSlot(
 			run_command("saveenv", 0);
 #endif
 			if (gpt_partition || nocs_mode ||
-				(dts_flag2 && (strcmp(dts_flag2, "1") == 0)))
-				check_bootloader(0);
+				(dts_flag2 && (strcmp(dts_flag2, "1") == 0))) {
+				int back_slot = (slot == 0) ? 1 : 0;
+
+				if (!(boot_ctrl.slot_info[back_slot].successful_boot == 1 &&
+				      boot_ctrl.slot_info[back_slot].uboot_status == 2))
+					check_bootloader(0);
+			}
 			boot_ctrl.roll_flag = 1;
 			boot_info_save(&boot_ctrl, miscbuf);
 #ifdef CONFIG_FASTBOOT
@@ -1116,8 +1121,13 @@ static int do_GetValidSlot(
 			run_command("saveenv", 0);
 #endif
 			if (gpt_partition || nocs_mode ||
-				(dts_flag2 && (strcmp(dts_flag2, "1") == 0)))
-				check_bootloader(1);
+				(dts_flag2 && (strcmp(dts_flag2, "1") == 0))) {
+				int back_slot = (slot == 0) ? 1 : 0;
+
+				if (!(boot_ctrl.slot_info[back_slot].successful_boot == 1 &&
+				      boot_ctrl.slot_info[back_slot].uboot_status == 2))
+					check_bootloader(1);
+			}
 			boot_ctrl.roll_flag = 1;
 			boot_info_save(&boot_ctrl, miscbuf);
 #ifdef CONFIG_FASTBOOT
@@ -1331,6 +1341,7 @@ static int do_CheckUbootState
 	bootloader_control info;
 	int active_slot, backup_slot;
 	int ret = -1;
+	int back_slot = -1;
 
 	if (argc != 2)
 		return cmd_usage(cmdtp);
@@ -1349,15 +1360,22 @@ static int do_CheckUbootState
 	}
 
 	if (strcmp(argv[1], "1") == 0) {
-		check_bootloader(1);
+		back_slot = 0;
+		if (!(info.slot_info[back_slot].successful_boot == 1 &&
+		      info.slot_info[back_slot].uboot_status == 2))
+			check_bootloader(1);
 	} else if (strcmp(argv[1], "0") == 0) {
-		check_bootloader(0);
+		back_slot = 1;
+		if (!(info.slot_info[back_slot].successful_boot == 1 &&
+		      info.slot_info[back_slot].uboot_status == 2))
+			check_bootloader(0);
 	} else if (strcmp(argv[1], "boot1") == 0) {
 		active_slot = get_active_slot(&info);
 		if (active_slot == 1)
 			backup_slot = 0;
 		else
 			backup_slot = 1;
+
 		if (info.slot_info[backup_slot].successful_boot == 1 &&
 			info.slot_info[backup_slot].uboot_status != 2) {
 			if (gpt_partition) {
@@ -1450,7 +1468,7 @@ static int do_SetUpdateTries(
 		}
 	}
 
-	debug("boot_ctrl.merge_flag = %d\n", boot_ctrl.merge_flag);
+	printf("boot_ctrl.merge_flag = %d\n", boot_ctrl.merge_flag);
 
 	if (update_flag == 1)
 		boot_info_save(&boot_ctrl, miscbuf);
@@ -1517,7 +1535,7 @@ static int do_SetUpdateTries(
 			run_command("reboot", 0);
 	}
 
-	debug("do_SetUpdateTries boot_ctrl.roll_flag = %d\n", boot_ctrl.roll_flag);
+	printf("do_SetUpdateTries boot_ctrl.roll_flag = %d\n", boot_ctrl.roll_flag);
 	if (boot_ctrl.roll_flag == 1) {
 		env_set("rollback_flag", "1");
 	}
@@ -1527,6 +1545,14 @@ static int do_SetUpdateTries(
 				if (*efuse_field.data == 1)
 					nocs_mode = true;
 #endif//#ifdef CONFIG_EFUSE_OBJ_API
+
+	int back_slot = (slot == 0) ? 1 : 0;
+
+	if (boot_ctrl.slot_info[back_slot].successful_boot == 1 &&
+		boot_ctrl.slot_info[back_slot].uboot_status == 0) {
+		boot_ctrl.slot_info[back_slot].uboot_status = 2;
+		boot_info_save(&boot_ctrl, miscbuf);
+	}
 
 	if (boot_ctrl.slot_info[slot].successful_boot == 1 &&
 		boot_ctrl.slot_info[slot].uboot_status != 2) {

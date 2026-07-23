@@ -126,6 +126,9 @@ void secondary_off(void)
 		cpu = cpu + 4;     /* meson soc cluster 0 has 4 cores*/
 
 	set_cpu_online(cpu, 0);
+	if (cpu > 0)
+		memset((void *)gd->start_addr_sp + cpu * secondary_sp_size, 0, secondary_sp_size);
+
 	dcache_disable();
 	cpu_off();
 }
